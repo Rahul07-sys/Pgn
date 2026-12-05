@@ -892,10 +892,6 @@
                 >
               </div>
             </div>
-            <div>
-              <label>Extra field (optional)</label
-              ><input id="pExtra" placeholder="e.g. Section, Date" />
-            </div>
           </div>
           <div class="row">
             <div style="flex: 2">
@@ -956,16 +952,29 @@
                 ><input type="checkbox" id="pSec" checked style="width: auto" />
                 Show question type headings</label
               >
-              <div style="max-width: 280px">
-                <label>Heading numbering</label
-                ><select id="pHN">
-                  <option value="none">None</option>
-                  <option value="num">1. 2. 3.</option>
-                  <option value="q">Q1. Q2. Q3.</option>
-                  <option value="alpha">A. B. C.</option>
-                  <option value="roman">I. II. III.</option>
-                  <option value="sec">Section A, Section B</option>
-                </select>
+              <div class="row">
+                <div style="flex: 2">
+                  <label>Heading numbering</label
+                  ><select id="pHN">
+                    <option value="none">None</option>
+                    <option value="num">1. 2. 3.</option>
+                    <option value="q">Q1. Q2. Q3.</option>
+                    <option value="alpha">A. B. C.</option>
+                    <option value="roman">I. II. III.</option>
+                    <option value="sec">Section A, Section B</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Heading font size (pt)</label
+                  ><input
+                    id="pHS"
+                    type="number"
+                    min="8"
+                    max="40"
+                    step="0.5"
+                    value="14"
+                  />
+                </div>
               </div>
               <details style="margin-top: 8px">
                 <summary style="cursor: pointer; color: var(--muted)">
@@ -997,15 +1006,25 @@
                     />
                   </div>
                   <div>
-                    <label>Short answer</label
+                    <label>Answer the following question</label
                     ><input
                       id="sec_short"
-                      placeholder="Short Answer Questions"
+                      placeholder="Answer the following question"
                     />
                   </div>
                   <div>
-                    <label>Long answer</label
-                    ><input id="sec_long" placeholder="Long Answer Questions" />
+                    <label>Match the following</label
+                    ><input
+                      id="sec_match"
+                      placeholder="Match the following :-"
+                    />
+                  </div>
+                  <div>
+                    <label>Custom (essay / application)</label
+                    ><input
+                      id="sec_custom"
+                      placeholder="Write the following :-"
+                    />
                   </div>
                 </div>
               </details>
@@ -1050,8 +1069,9 @@
         mcq: "Multiple choice",
         blank: "Fill in the blank",
         tf: "True / False",
-        short: "Short answer",
-        long: "Long answer",
+        short: "Answer the following question",
+        match: "Match the following",
+        custom: "Custom (essay / application)",
       };
       var KEY = "qstudio.v1",
         bank = [],
@@ -1074,7 +1094,10 @@
         try {
           var d = JSON.parse(localStorage.getItem(KEY) || "null");
           if (d) {
-            bank = d.bank || [];
+            bank = (d.bank || []).map(function (q) {
+              if (q.type === "long") q.type = "short";
+              return q;
+            });
             school = d.school || school;
           }
         } catch (e) {}
@@ -1182,34 +1205,75 @@
         var t = e.target.dataset.t;
         if (t) {
           type = t;
+          if (t === "custom") correct = [];
+          else if (!correct.length) correct = [0];
           drawTypes();
           drawFields();
           live();
         }
       });
 
+      var pairs = [
+        { a: "", b: "" },
+        { a: "", b: "" },
+      ];
       function drawFields() {
-        var h = "<label>Question</label>";
+        var h =
+          (type === "custom"
+            ? '<label>Heading for this question (optional)</label><input id="qhead" placeholder="e.g. Write an essay on any one of the following" value="' +
+              esc(val("qhead")) +
+              '">'
+            : "") + "<label>Question</label>";
         if (type === "blank") {
           h +=
-            '<textarea id="qtext" placeholder="Type the sentence and put each answer in double brackets, e.g. The capital of France is [[Paris]].">' +
+            '<textarea id="qtext" style="min-height:140px" placeholder="Type the questions with numbers, for example:\n1. The capital of India is ________.\n2. Water boils at ......... degrees.\n3. The sun rises in the [[east]].">' +
             esc(val("qtext")) +
-            '</textarea><p class="hint">Select the missing word and press Insert blank, or type it as [[answer]]. It becomes a blank for students and the answer in the key.</p><button type="button" class="btn ghost sm" id="insBlank" style="margin-top:6px">Insert blank</button>';
+            '</textarea><p class="hint">Type your questions with numbers (1. 2. 3.): each numbered line becomes its own question. For a blank, type ________ or ........., or select the missing word and press Insert blank (this also saves the answer for the answer key).</p><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn ghost sm" id="insBlank">Insert blank</button><button type="button" class="btn ghost sm" id="insEmpty">Add empty blank</button></div>';
+        } else if (type === "short") {
+          h +=
+            '<textarea id="qtext" style="min-height:140px" placeholder="Type the questions with numbers, for example:\n1. What is a noun?\n2. Write two examples of a verb.">' +
+            esc(val("qtext")) +
+            '</textarea><p class="hint">Type your questions with numbers (1. 2. 3.). Each numbered line becomes its own question and gets the paper\u2019s question numbering automatically.</p>';
+        } else if (type === "mcq") {
+          h +=
+            '<textarea id="qtext" style="min-height:110px" placeholder="One question: type it here and fill the option boxes below.\n\nMany questions at once:\n1. What is 2 + 2?\n(a) 3\n(b) 4*\n(c) 5\n2. Next question...">' +
+            esc(val("qtext")) +
+            '</textarea><p class="hint">To add many MCQs at once, type them with numbers (1. 2. 3.) and give the options below each one as (a) (b) (c). Put * after the correct option, or add a line like Ans: b. Each question gets its number automatically. For a single question, use the option boxes below.</p>';
+        } else if (type === "tf") {
+          h +=
+            '<textarea id="qtext" style="min-height:110px" placeholder="Type the statements with numbers, for example:\n1. The sun rises in the east. [T]\n2. A triangle has four sides. [F]">' +
+            esc(val("qtext")) +
+            '</textarea><p class="hint">Type one statement, or many numbered statements (1. 2. 3.). End a statement with [T] or [F] to set its answer; otherwise the correct answer chosen below is used.</p>';
+        } else if (type === "match") {
+          h +=
+            '<textarea id="qtext" style="min-height:110px" placeholder="Optional question text, or type the pairs quickly:\n1. Dog = Bark\n2. Cat = Meow\n3. Cow = Moo">' +
+            esc(val("qtext")) +
+            '</textarea><p class="hint">Optional. To add pairs quickly, type them as 1. Dog = Bark (use =, -> or | between the two sides). These pairs are used instead of the boxes below.</p>';
+        } else if (type === "custom") {
+          h +=
+            '<textarea id="qtext" style="min-height:120px" placeholder="Type the essay topic, application or any customised question">' +
+            esc(val("qtext")) +
+            '</textarea><p class="hint">Use this for essays, applications, letters or any question of your own. Press Enter for a new line. To add many at once, type them with numbers (1. 2. 3.): each becomes its own question under the common heading. If you add a heading above (single question), it gets its own heading in the paper.</p>';
         } else {
           h +=
             '<textarea id="qtext" placeholder="Type your question here">' +
             esc(val("qtext")) +
             "</textarea>";
         }
-        if (type === "mcq") {
-          h +=
-            '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="multi" style="width:auto"' +
-            (multi ? " checked" : "") +
-            "> Allow more than one correct answer</label><label>Options (mark the correct one)</label>";
+        if (type === "mcq" || type === "custom") {
+          var ck = multi || type === "custom";
+          if (type === "custom")
+            h +=
+              "<label>Options (optional): add options like a multiple choice question, and tick the correct answer if needed</label>";
+          else
+            h +=
+              '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="multi" style="width:auto"' +
+              (multi ? " checked" : "") +
+              "> Allow more than one correct answer</label><label>Options (mark the correct one)</label>";
           opts.forEach(function (o, i) {
             h +=
               '<div class="opt"><input type="' +
-              (multi ? "checkbox" : "radio") +
+              (ck ? "checkbox" : "radio") +
               '" name="c" data-c="' +
               i +
               '"' +
@@ -1229,6 +1293,27 @@
           h +=
             '<button type="button" class="btn ghost sm" id="addOpt">Add option</button>';
         }
+        if (type === "match") {
+          h += "<label>Pairs (type each item and its match)</label>";
+          pairs.forEach(function (p, i) {
+            h +=
+              '<div class="opt"><input data-pa="' +
+              i +
+              '" value="' +
+              esc(p.a) +
+              '" placeholder="Column A item ' +
+              (i + 1) +
+              '"><input data-pb="' +
+              i +
+              '" value="' +
+              esc(p.b) +
+              '" placeholder="Its match (Column B)"><button type="button" class="btn ghost sm" data-pr="' +
+              i +
+              '" aria-label="Remove pair">×</button></div>';
+          });
+          h +=
+            '<button type="button" class="btn ghost sm" id="addPair">Add pair</button><p class="hint">The question above is optional: leave it empty to show only the heading and the two columns. In the paper, Column B is shuffled automatically and the answer key shows the correct matches.</p>';
+        }
         if (type === "tf") {
           h +=
             '<label>Correct answer</label><div class="types" id="tfs">' +
@@ -1247,7 +1332,7 @@
               .join("") +
             "</div>";
         }
-        if (type === "short" || type === "long") {
+        if (type === "short" || type === "long" || type === "custom") {
           h +=
             '<label>Model answer (optional)</label><textarea id="model" placeholder="Key points a good answer should include">' +
             esc(val("model")) +
@@ -1262,6 +1347,10 @@
       $("fields").addEventListener("input", function (e) {
         if (e.target.dataset.o !== undefined)
           opts[+e.target.dataset.o] = e.target.value;
+        if (e.target.dataset.pa !== undefined)
+          pairs[+e.target.dataset.pa].a = e.target.value;
+        if (e.target.dataset.pb !== undefined)
+          pairs[+e.target.dataset.pb].b = e.target.value;
         live();
       });
       $("fields").addEventListener("change", function (e) {
@@ -1274,7 +1363,7 @@
         }
         if (t.dataset.c !== undefined) {
           var i = +t.dataset.c;
-          if (multi) {
+          if (multi || type === "custom") {
             var k = correct.indexOf(i);
             k > -1 ? correct.splice(k, 1) : correct.push(i);
           } else correct = [i];
@@ -1283,6 +1372,17 @@
       });
       $("fields").addEventListener("click", function (e) {
         var t = e.target;
+        if (t.id === "addPair") {
+          pairs.push({ a: "", b: "" });
+          drawFields();
+          live();
+        }
+        if (t.dataset.pr !== undefined) {
+          if (pairs.length <= 2) return toast("Keep at least two pairs");
+          pairs.splice(+t.dataset.pr, 1);
+          drawFields();
+          live();
+        }
         if (t.id === "addOpt") {
           opts.push("");
           drawFields();
@@ -1307,6 +1407,15 @@
           drawFields();
           live();
         }
+        if (t.id === "insEmpty") {
+          var tb = $("qtext"),
+            a1 = tb.selectionStart,
+            b1 = tb.selectionEnd;
+          tb.value = tb.value.slice(0, a1) + "__________" + tb.value.slice(b1);
+          tb.focus();
+          tb.selectionStart = tb.selectionEnd = a1 + 10;
+          live();
+        }
         if (t.id === "insBlank") {
           var ta = $("qtext"),
             a = ta.selectionStart,
@@ -1320,6 +1429,8 @@
       });
 
       function qHTML(q, n, key) {
+        var noQ =
+          (q.type === "match" || q.type === "custom") && !(q.text || "").trim();
         var h =
           "<div>" +
           (q.type === "tf"
@@ -1331,8 +1442,8 @@
         if (q.type === "blank") {
           h += tx(
             q,
-            esc(q.text).replace(/\[\[(.+?)\]\]/g, function (m, a) {
-              return key
+            esc(q.text).replace(BLRE, function (m, a) {
+              return a !== undefined && key
                 ? '<span class="ans">' + a + "</span>"
                 : '<span class="blank"></span>';
             }),
@@ -1343,7 +1454,8 @@
             esc(q.text || "Your question appears here…").replace(/\n/g, "<br>"),
           );
         h += "</div>";
-        if (q.type === "mcq") {
+        if (noQ) h = "";
+        if (hasOpts(q)) {
           var cl = optCols(q);
           h +=
             '<div style="display:grid;grid-template-columns:repeat(' +
@@ -1366,7 +1478,33 @@
             "</div>";
         }
 
-        if (key && (q.type === "short" || q.type === "long") && q.model)
+        if (q.type === "match") {
+          var mo = mOrd(q);
+          h +=
+            '<table style="width:100%;border-collapse:collapse;margin:4px 0"><tr><th style="text-align:left;width:50%">Column A</th><th style="text-align:left">Column B</th></tr>' +
+            q.pairs
+              .map(function (p, i) {
+                return (
+                  "<tr><td>" +
+                  (i + 1) +
+                  ". " +
+                  tx(q, esc(p.a || "…")) +
+                  "</td><td>" +
+                  String.fromCharCode(97 + i) +
+                  ". " +
+                  tx(q, esc(q.pairs[mo[i]].b || "…")) +
+                  "</td></tr>"
+                );
+              })
+              .join("") +
+            "</table>" +
+            (key ? '<div class="ans">Answers: ' + mKey(q) + "</div>" : "");
+        }
+        if (
+          key &&
+          (q.type === "short" || q.type === "long" || q.type === "custom") &&
+          q.model
+        )
           h += '<div class="ans">Answer: ' + tx(q, esc(q.model)) + "</div>";
         return h;
       }
@@ -1382,16 +1520,31 @@
           tf: tf,
           model: val("model"),
           lang: lang,
+          head: val("qhead").trim(),
+          pairs: pairs.map(function (p) {
+            return { a: p.a, b: p.b };
+          }),
         };
       }
       function live() {
         var q = draft();
+        if (q.type === "match") {
+          var pp = parsePairs(q.text);
+          if (pp) q = Object.assign({}, q, { pairs: pp.pairs, text: pp.text });
+        }
+        var ms = multiQs(q);
         $("live").innerHTML =
           '<span class="tag">' +
           TYPES[type] +
           "</span>" +
           (q.subject ? '<span class="tag">' + esc(q.subject) + "</span>" : "") +
-          qHTML(q, "", false);
+          (ms
+            ? ms
+                .map(function (x, i) {
+                  return qHTML(x, i + 1, false);
+                })
+                .join("")
+            : qHTML(q, "", false));
       }
       ["subject", "klass", "marks"].forEach(function (i) {
         $(i).addEventListener("input", live);
@@ -1401,20 +1554,205 @@
         $("err").textContent = "";
       });
 
+      var BLRE = /\[\[(.+?)\]\]|\[\s*(?:_{2,}|\.{4,})\s*\]|_{2,}|\.{4,}/g;
+      function hasBlank(t) {
+        return /\[\[.+?\]\]|_{2,}|\.{4,}/.test(t);
+      }
+      var NUMRE =
+        /^\s*(?:Q\.?\s*)?(?:\(?\d{1,3}\s*[.):\-]|\([A-Za-z\u0900-\u097F]\)|\((?:i{1,3}|iv|v|vi{0,3}|ix|x)\)|[A-Za-z][.)](?=\s)|\u00bc[^\u00bd]{1,3}\u00bd)\s*/;
+      function parseQs(t) {
+        t = String(t || "");
+        var L = t.split(/\r?\n/);
+        if (
+          !L.some(function (l) {
+            return NUMRE.test(l);
+          })
+        )
+          return [t];
+        var o = [];
+        L.forEach(function (l) {
+          if (!l.trim()) return;
+          var m = l.match(NUMRE);
+          if (m) o.push(l.slice(m[0].length).trim());
+          else if (o.length) o[o.length - 1] += "\n" + l.trim();
+          else o.push(l.trim());
+        });
+        return o.filter(function (x) {
+          return x.trim();
+        });
+      }
+      var QSTART = /^\s*(?:Q\.?\s*)?\(?\d{1,3}\s*[.):\-]\s*/;
+      var OPTLINE =
+        /^\s*(?:\(\s*[A-Za-z]\s*\)|[A-Za-z][.)]|\((?:i{1,3}|iv|v)\)|\([\u0900-\u097F]\)|\u00bc[^\u00bd]{1,3}\u00bd)\s*/;
+      function parseMcqs(t) {
+        var o = [],
+          c = null;
+        String(t || "")
+          .split(/\r?\n/)
+          .forEach(function (l) {
+            if (!l.trim()) return;
+            if (QSTART.test(l)) {
+              c = { text: l.replace(QSTART, "").trim(), opts: [], correct: [] };
+              o.push(c);
+              return;
+            }
+            if (!c) return;
+            var m = l.match(OPTLINE);
+            if (m) {
+              var x = l.slice(m[0].length).trim(),
+                st = /\s*(\*|\u2713|\u2714)\s*$/.exec(x);
+              if (st) x = x.slice(0, st.index).trim();
+              c.opts.push(x);
+              if (st) c.correct.push(c.opts.length - 1);
+              return;
+            }
+            var a = l.match(
+              /^\s*(?:ans(?:wer)?|\u0909\u0924\u094d\u0924\u0930)\s*[:\-.]?\s*\(?\s*([A-Za-z])\s*\)?\s*$/i,
+            );
+            if (a) {
+              c.correct = [a[1].toLowerCase().charCodeAt(0) - 97];
+              return;
+            }
+            if (c.opts.length) c.opts[c.opts.length - 1] += " " + l.trim();
+            else c.text += "\n" + l.trim();
+          });
+        return o;
+      }
+      function mcqMulti(t) {
+        var n = 0,
+          o = 0;
+        String(t || "")
+          .split(/\r?\n/)
+          .forEach(function (l) {
+            if (QSTART.test(l)) n++;
+            else if (OPTLINE.test(l)) o++;
+          });
+        return n >= 2 || (n >= 1 && o >= 2);
+      }
+      function parseTfs(t, def) {
+        return parseQs(t).map(function (x) {
+          var m = /\s*[\[(]\s*(T|F|True|False)\s*[\])]\s*$/i.exec(x),
+            a = def;
+          if (m) {
+            a = /^t/i.test(m[1]) ? "True" : "False";
+            x = x.slice(0, m.index).trim();
+          }
+          return { text: x, tf: a };
+        });
+      }
+      var PSEP = /\s*(?:=|\u2192|->|\|)\s*|\s+-\s+/;
+      function parsePairs(t) {
+        var rest = [],
+          pr = [];
+        String(t || "")
+          .split(/\r?\n/)
+          .forEach(function (l) {
+            if (!l.trim()) return;
+            var m = l.replace(NUMRE, "").split(PSEP);
+            if (m.length === 2 && m[0].trim() && m[1].trim())
+              pr.push({ a: m[0].trim(), b: m[1].trim() });
+            else rest.push(l.trim());
+          });
+        return pr.length >= 2 ? { pairs: pr, text: rest.join("\n") } : null;
+      }
+      function multiQs(q) {
+        if (editing !== null) return null;
+        if (q.type === "short" || q.type === "blank") {
+          var a = parseQs(q.text);
+          return a.length > 1
+            ? a.map(function (t) {
+                return Object.assign({}, q, { text: t });
+              })
+            : null;
+        }
+        if (q.type === "mcq" && mcqMulti(q.text))
+          return parseMcqs(q.text).map(function (x) {
+            return Object.assign({}, q, x);
+          });
+        if (q.type === "tf") {
+          var b = parseTfs(q.text, q.tf);
+          return b.length > 1
+            ? b.map(function (x) {
+                return Object.assign({}, q, x);
+              })
+            : null;
+        }
+        if (
+          q.type === "custom" &&
+          !(q.opts || []).some(function (o) {
+            return o.trim();
+          })
+        ) {
+          var c = parseQs(q.text);
+          return c.length > 1
+            ? c.map(function (t) {
+                return Object.assign({}, q, { text: t, head: "" });
+              })
+            : null;
+        }
+        return null;
+      }
+      function hasOpts(q) {
+        return (
+          q.type === "mcq" ||
+          (q.type === "custom" &&
+            q.opts &&
+            q.opts.some(function (o) {
+              return o && o.trim();
+            }))
+        );
+      }
+      function shuf(n) {
+        var o,
+          t = 0;
+        do {
+          o = [];
+          for (var i = 0; i < n; i++) o.push(i);
+          for (var i = n - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1)),
+              x = o[i];
+            o[i] = o[j];
+            o[j] = x;
+          }
+          t++;
+        } while (
+          t < 20 &&
+          o.every(function (v, i) {
+            return v === i;
+          })
+        );
+        return o;
+      }
+      function mOrd(q) {
+        var n = q.pairs.length;
+        if (q.order && q.order.length === n) return q.order;
+        var o = [];
+        for (var i = 0; i < n; i++) o.push((i + 1) % n);
+        return o;
+      }
+      function mKey(q) {
+        var o = mOrd(q);
+        return q.pairs
+          .map(function (p, i) {
+            return i + 1 + " - " + String.fromCharCode(97 + o.indexOf(i));
+          })
+          .join(",  ");
+      }
       function fail(m) {
         toast(m);
         $("err").textContent = m;
       }
       $("save").onclick = function () {
         var q = draft();
-        if (!q.text.trim()) return fail("Type the question first");
         if (
-          type === "blank" &&
-          !/\[\[.+?\]\]/.test(q.text) &&
-          !/_{2,}/.test(q.text)
+          type !== "match" &&
+          !(type === "custom" && q.head) &&
+          !q.text.trim()
         )
+          return fail("Type the question first");
+        if (type === "blank" && !hasBlank(q.text))
           return fail(
-            "Mark the missing word: select it and press Insert blank, or type it as [[answer]].",
+            "Add a blank: type ________ or ......... where it should be, or select the missing word and press Insert blank.",
           );
         if (type === "mcq") {
           var f = q.opts.filter(function (o) {
@@ -1436,6 +1774,104 @@
           q.opts = f;
           if (!q.correct.length)
             return fail("Mark a correct option that has text");
+        }
+        if (type === "custom") {
+          var fo = q.opts.filter(function (o) {
+            return o.trim();
+          });
+          if (fo.length === 1)
+            return fail(
+              "Add at least two options, or leave all the options empty",
+            );
+          var kp = [];
+          q.opts.forEach(function (o, i) {
+            if (o.trim()) kp.push(i);
+          });
+          q.correct = q.correct
+            .filter(function (c) {
+              return kp.indexOf(c) > -1;
+            })
+            .map(function (c) {
+              return kp.indexOf(c);
+            });
+          q.opts = fo;
+        }
+        if (editing === null) {
+          var ms = null;
+          if (
+            type === "blank" &&
+            parseQs(q.text).some(function (t) {
+              return !hasBlank(t);
+            })
+          )
+            return fail(
+              "Each numbered question needs a blank: type ________ or ......... or use Insert blank.",
+            );
+          if (type === "mcq" && mcqMulti(q.text)) {
+            var mq = parseMcqs(q.text),
+              bad = -1;
+            mq.forEach(function (x, i) {
+              if (bad < 0 && (x.opts.length < 2 || !x.correct.length)) bad = i;
+            });
+            if (bad > -1)
+              return fail(
+                "Question " +
+                  (bad + 1) +
+                  ": add at least two options (a), (b)... and mark the correct one with * at the end, or a line like Ans: b",
+              );
+            ms = mq;
+          } else if (type === "tf") {
+            var tp = parseTfs(q.text, tf);
+            if (tp.length > 1) ms = tp;
+            else {
+              q.text = tp[0].text;
+              q.tf = tp[0].tf;
+            }
+          } else if (
+            type === "custom" &&
+            !q.opts.some(function (o) {
+              return o.trim();
+            })
+          ) {
+            var cp = parseQs(q.text);
+            if (cp.length > 1)
+              ms = cp.map(function (t) {
+                return { text: t, head: "", opts: [], correct: [] };
+              });
+            else q.text = cp[0] || q.text;
+          } else if (type === "short" || type === "blank") {
+            var ps = parseQs(q.text);
+            if (ps.length > 1)
+              ms = ps.map(function (t) {
+                return { text: t };
+              });
+            else q.text = ps[0] || q.text;
+          }
+          if (ms) {
+            ms.forEach(function (x, i) {
+              bank.push(
+                Object.assign({}, q, x, { model: "", id: Date.now() + i }),
+              );
+            });
+            persist();
+            resetForm(true);
+            renderBank();
+            $("err").textContent = "";
+            return toast(ms.length + " questions saved");
+          }
+        }
+        if (type === "match") {
+          var pq = parsePairs(q.text);
+          if (pq) {
+            q.pairs = pq.pairs;
+            q.text = pq.text;
+          }
+          q.pairs = q.pairs.filter(function (p) {
+            return p.a.trim() && p.b.trim();
+          });
+          if (q.pairs.length < 2)
+            return fail("Add at least two complete pairs");
+          q.order = shuf(q.pairs.length);
         }
         if (editing !== null) {
           q.id = bank[editing].id;
@@ -1459,10 +1895,18 @@
         }
         $("marks").value = 1;
         opts = ["", ""];
-        correct = [0];
+        correct = type === "custom" ? [] : [0];
         multi = false;
         tf = "True";
+        pairs = [
+          { a: "", b: "" },
+          { a: "", b: "" },
+        ];
         editing = null;
+        $("err").textContent = "";
+        if ($("qtext")) $("qtext").value = "";
+        if ($("qhead")) $("qhead").value = "";
+        if ($("model")) $("model").value = "";
         $("save").textContent = "Save question";
         drawFields();
         live();
@@ -1518,6 +1962,15 @@
           lang = q.lang || "en";
           drawLangs();
           opts = q.opts && q.opts.length ? q.opts.slice() : ["", ""];
+          pairs =
+            q.pairs && q.pairs.length
+              ? q.pairs.map(function (p) {
+                  return { a: p.a, b: p.b };
+                })
+              : [
+                  { a: "", b: "" },
+                  { a: "", b: "" },
+                ];
           correct = (q.correct || [0]).slice();
           multi = correct.length > 1;
           tf = q.tf || "True";
@@ -1527,6 +1980,7 @@
           $("marks").value = q.marks;
           drawFields();
           $("qtext").value = q.text;
+          if ($("qhead")) $("qhead").value = q.head || "";
           if ($("model")) $("model").value = q.model || "";
           $("save").textContent = "Update question";
           live();
@@ -1726,8 +2180,6 @@
         var o = [];
         if ($("pName").checked) o.push("Name");
         if ($("pRoll").checked) o.push("Roll no");
-        var x = $("pExtra").value.trim();
-        if (x) o.push(x);
         return o;
       }
       function detHTML() {
@@ -1741,6 +2193,10 @@
                 .join(" &nbsp;&nbsp;&nbsp; ") +
               "</span></div>"
           : "";
+      }
+      function hsz() {
+        var n = parseFloat($("pHS").value);
+        return n >= 8 && n <= 40 ? n : 14;
       }
       function hnL(g, i) {
         var m = pv("pHN", "none"),
@@ -1781,13 +2237,14 @@
           { box: 1, jc: "center", ind: m, indR: m, after: 240 },
         );
       }
-      var SEC = ["mcq", "blank", "tf", "short", "long"],
+      var SEC = ["mcq", "blank", "tf", "short", "match", "custom"],
         DEF = {
           mcq: "Tick (✓) the correct options :-",
           blank: "Fill in the Blanks",
           tf: "Write ‘T’ for True or ‘F’ for False :-",
-          short: "Short Answer Questions",
-          long: "Long Answer Questions",
+          short: "Answer the following question",
+          match: "Match the following :-",
+          custom: "Write the following :-",
         };
       function secT(t) {
         var e = $("sec_" + t);
@@ -1800,7 +2257,20 @@
           var it = list.filter(function (q) {
             return q.type === t;
           });
-          if (it.length) o.push({ t: secT(t), items: it });
+          if (!it.length) return;
+          if (t === "custom") {
+            var gen = it.filter(function (q) {
+              return !q.head;
+            });
+            if (gen.length) o.push({ t: secT(t), items: gen });
+            it.filter(function (q) {
+              return q.head;
+            }).forEach(function (q) {
+              o.push({ t: q.head, items: [q] });
+            });
+            return;
+          }
+          o.push({ t: secT(t), items: it });
         });
         return o;
       }
@@ -1854,9 +2324,9 @@
               l: $("pLay").value,
               nm: $("pName").checked,
               rl: $("pRoll").checked,
-              x: $("pExtra").value,
               inv: $("pInv").checked,
               hn: $("pHN").value,
+              hs: $("pHS").value,
               fo: $("pFontSel").value,
               fc: $("pFont").value,
               fz: $("pFS").value,
@@ -1881,9 +2351,9 @@
             if (d.l) $("pLay").value = d.l;
             $("pName").checked = !!d.nm;
             $("pRoll").checked = !!d.rl;
-            $("pExtra").value = d.x || "";
             $("pInv").checked = !!d.inv;
             if (d.hn) $("pHN").value = d.hn;
+            if (d.hs) $("pHS").value = d.hs;
             if (d.fo) $("pFontSel").value = d.fo;
             $("pFont").value = d.fc || "";
             if (d.fz) $("pFS").value = d.fz;
@@ -1936,10 +2406,16 @@
             blocks.push({
               h:
                 (i === 0 && g.t
-                  ? '<h3 class="sh">' + esc(hnL(g.t, gi)) + "</h3>"
+                  ? '<h3 class="sh" style="font-size:' +
+                    hsz() +
+                    'pt">' +
+                    esc(hnL(g.t, gi)) +
+                    "</h3>"
                   : "") +
                 '<div class="pq' +
-                (q.type === "short" || q.type === "long" ? " pq-written" : "") +
+                (q.type === "short" || q.type === "long" || q.type === "custom"
+                  ? " pq-written"
+                  : "") +
                 '">' +
                 qHTML(q, i + 1, key) +
                 "</div>",
@@ -2019,9 +2495,9 @@
         "pLay",
         "pName",
         "pRoll",
-        "pExtra",
         "pInv",
         "pHN",
+        "pHS",
         "pFontSel",
         "pFont",
         "pFS",
@@ -2030,7 +2506,8 @@
         "sec_blank",
         "sec_tf",
         "sec_short",
-        "sec_long",
+        "sec_match",
+        "sec_custom",
       ].forEach(function (i) {
         $(i).addEventListener("input", renderPaper);
       });
@@ -2141,6 +2618,8 @@
       var GREEN = "0A6B2E",
         TABR = "<w:r><w:tab/></w:r>";
       function docQ(q, n, key) {
+        var noQ =
+          (q.type === "match" || q.type === "custom") && !(q.text || "").trim();
         var F =
             q.lang === "kd"
               ? "Kruti Dev 010"
@@ -2150,14 +2629,18 @@
           LF = isKdOpt() ? "Kruti Dev 010" : "";
         var head = wr(numL(n) + " ", { f: numF() });
         if (q.type === "blank") {
-          q.text.split(/(\[\[.+?\]\])/).forEach(function (p) {
-            var m = p.match(/^\[\[(.+?)\]\]$/);
-            if (m)
-              head += key
-                ? wr(m[1], { b: 1, color: GREEN, u: 1, f: F })
-                : wr("__________");
-            else if (p) head += wr(p, { f: F });
-          });
+          q.text
+            .split(/(\[\[.+?\]\]|\[\s*(?:_{2,}|\.{4,})\s*\]|_{2,}|\.{4,})/)
+            .forEach(function (p) {
+              var m = p.match(/^\[\[(.+?)\]\]$/);
+              if (m)
+                head += key
+                  ? wr(m[1], { b: 1, color: GREEN, u: 1, f: F })
+                  : wr("__________");
+              else if (/^(?:\[\s*)?(?:_{2,}|\.{4,})(?:\s*\])?$/.test(p))
+                head += wr("__________");
+              else if (p) head += wr(p, { f: F });
+            });
         } else head += wr(q.text, { f: F });
         if (q.type === "tf") {
           head +=
@@ -2170,8 +2653,10 @@
                 })
               : wr("\u00a0".repeat(12), { bx: 1 }));
         }
-        var out = wp(head, { tab: q.type === "tf" ? 1 : 0, after: 0 });
-        if (q.type === "mcq") {
+        var out = noQ
+          ? ""
+          : wp(head, { tab: q.type === "tf" ? 1 : 0, after: 0 });
+        if (hasOpts(q)) {
           var cl = optCols(q);
           for (var r = 0; r < q.opts.length; r += cl) {
             var runs = "",
@@ -2191,7 +2676,32 @@
             out += wp(runs, { tabs: tabs, after: 0 });
           }
         }
-        if ((q.type === "short" || q.type === "long") && key && q.model)
+        if (q.type === "match") {
+          var mo = mOrd(q);
+          out += wp(
+            wr("Column A", { b: 1 }) + TABR + wr("Column B", { b: 1 }),
+            { tabs: [4819], after: 0 },
+          );
+          q.pairs.forEach(function (p, i) {
+            out += wp(
+              wr(i + 1 + ". ") +
+                wr(p.a, { f: F }) +
+                TABR +
+                wr(String.fromCharCode(97 + i) + ". ") +
+                wr(q.pairs[mo[i]].b, { f: F }),
+              { tabs: [4819], after: 0 },
+            );
+          });
+          if (key)
+            out += wp(wr("Answers: " + mKey(q), { color: GREEN }), {
+              after: 0,
+            });
+        }
+        if (
+          (q.type === "short" || q.type === "long" || q.type === "custom") &&
+          key &&
+          q.model
+        )
           out += wp(
             wr("Answer: ", { color: GREEN }) +
               wr(q.model, { color: GREEN, f: F }),
@@ -2262,7 +2772,7 @@
           detW();
         groups(list).forEach(function (g, gi) {
           if (g.t)
-            body += wp(wr(hnL(g.t, gi), { b: 1, sz: 28 }), {
+            body += wp(wr(hnL(g.t, gi), { b: 1, sz: Math.round(hsz() * 2) }), {
               h: 1,
               before: 240,
               after: 0,
