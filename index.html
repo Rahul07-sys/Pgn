@@ -1,2889 +1,427 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <title>P.G.N. Public School – Question Studio</title>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap"
-    />
-    <style>
-      :root {
-        --bg: #f2f5fb;
-        --surface: #fff;
-        --ink: #16213a;
-        --muted: #5a6785;
-        --line: #d9e0ee;
-        --brand: #1d3a8a;
-        --brand-ink: #fff;
-        --accent: #f2b705;
-        --ok: #14803c;
-        --bad: #b42318;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-        font-family: "Bricolage Grotesque", system-ui, sans-serif;
-        color-scheme: light;
-      }
-      html {
-        scroll-padding-top: env(safe-area-inset-top, 0px);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --bg: #0f1628;
-          --surface: #18223c;
-          --ink: #e9eefc;
-          --muted: #9aa8c9;
-          --line: #2a3658;
-          --brand: #8fa8ff;
-          --brand-ink: #0f1628;
-          --ok: #4ade80;
-          --bad: #f87171;
-          color-scheme: dark;
-        }
-      }
-      :root[data-theme="dark"] {
-        --bg: #0f1628;
-        --surface: #18223c;
-        --ink: #e9eefc;
-        --muted: #9aa8c9;
-        --line: #2a3658;
-        --brand: #8fa8ff;
-        --brand-ink: #0f1628;
-        --ok: #4ade80;
-        --bad: #f87171;
-        color-scheme: dark;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        line-height: 1.5;
-      }
-      header {
-        position: sticky;
-        top: env(safe-area-inset-top, 0px);
-        background: var(--surface);
-        border-bottom: 1px solid var(--line);
-        z-index: 5;
-      }
-      .bar {
-        max-width: 1040px;
-        margin: auto;
-        padding: 12px 18px;
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        flex-wrap: wrap;
-      }
-      .logo {
-        font-weight: 800;
-        font-size: 1.15rem;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .logo i {
-        width: 28px;
-        height: 28px;
-        border-radius: 50% 50% 50% 4px;
-        background: var(--accent);
-        display: inline-block;
-      }
-      nav {
-        display: flex;
-        gap: 6px;
-        margin-left: auto;
-      }
-      nav a {
-        padding: 8px 14px;
-        border-radius: 8px;
-        color: var(--muted);
-        text-decoration: none;
-        font-weight: 600;
-      }
-      nav a.on {
-        background: var(--brand);
-        color: var(--brand-ink);
-      }
-      main {
-        max-width: 1040px;
-        margin: auto;
-        padding: 24px 18px 60px;
-      }
-      .page {
-        display: none;
-      }
-      .page.on {
-        display: block;
-      }
-      h1 {
-        font-size: clamp(2rem, 5vw, 3.4rem);
-        line-height: 1.05;
-        margin: 0 0 12px;
-        font-weight: 800;
-      }
-      h2 {
-        margin: 0 0 14px;
-        font-size: 1.3rem;
-      }
-      .lead {
-        color: var(--muted);
-        max-width: 56ch;
-        font-size: 1.1rem;
-      }
-      .hero {
-        padding: 30px 0 10px;
-      }
-      .tiles {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 16px;
-        margin-top: 26px;
-      }
-      .tile {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 18px;
-        text-decoration: none;
-        color: inherit;
-        display: block;
-      }
-      .tile b {
-        display: block;
-        font-size: 1.05rem;
-        margin-bottom: 4px;
-      }
-      .tile span {
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-      .tile.main {
-        background: var(--brand);
-        color: var(--brand-ink);
-        border-color: transparent;
-      }
-      .tile.main span {
-        color: inherit;
-        opacity: 0.85;
-      }
-      .stats {
-        display: flex;
-        gap: 26px;
-        margin-top: 26px;
-        flex-wrap: wrap;
-      }
-      .stats div {
-        font-size: 0.95rem;
-        color: var(--muted);
-      }
-      .stats strong {
-        display: block;
-        font-size: 1.8rem;
-        color: var(--ink);
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-        gap: 20px;
-        align-items: start;
-      }
-      @media (max-width: 820px) {
-        .grid {
-          grid-template-columns: 1fr;
-        }
-      }
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 18px;
-      }
-      label {
-        display: block;
-        font-weight: 600;
-        font-size: 0.9rem;
-        margin: 14px 0 5px;
-      }
-      input,
-      select,
-      textarea {
-        width: 100%;
-        font: inherit;
-        color: var(--ink);
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 9px 11px;
-      }
-      textarea {
-        min-height: 84px;
-        resize: vertical;
-      }
-      :focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 1px;
-      }
-      .row {
-        display: flex;
-        gap: 10px;
-      }
-      .row > * {
-        flex: 1;
-      }
-      .types {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .types button {
-        border: 1px solid var(--line);
-        background: var(--bg);
-        color: var(--ink);
-        padding: 8px 13px;
-        border-radius: 99px;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      .types button.on {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #16213a;
-      }
-      .btn {
-        font: inherit;
-        font-weight: 700;
-        border: 0;
-        border-radius: 8px;
-        padding: 10px 18px;
-        cursor: pointer;
-        background: var(--brand);
-        color: var(--brand-ink);
-      }
-      .btn.ghost {
-        background: transparent;
-        color: var(--ink);
-        border: 1px solid var(--line);
-      }
-      .btn.sm {
-        padding: 5px 10px;
-        font-size: 0.85rem;
-      }
-      .opt {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        margin-bottom: 8px;
-      }
-      .opt input[type="radio"],
-      .opt input[type="checkbox"] {
-        width: auto;
-        accent-color: var(--brand);
-      }
-      .hint {
-        color: var(--muted);
-        font-size: 0.85rem;
-        margin: 4px 0 0;
-      }
-      .q {
-        border-bottom: 1px solid var(--line);
-        padding: 14px 0;
-      }
-      .q:last-child {
-        border: 0;
-      }
-      .tag {
-        display: inline-block;
-        font-size: 0.78rem;
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 1px 8px;
-        margin-right: 6px;
-        color: var(--muted);
-      }
-      .blank {
-        display: inline-block;
-        min-width: 90px;
-        border-bottom: 2px solid var(--ink);
-        margin: 0 4px;
-      }
-      .ans {
-        color: var(--ok);
-        font-weight: 600;
-      }
-      .empty {
-        color: var(--muted);
-        padding: 22px 0;
-        text-align: center;
-      }
-      .paper {
-        background: #fff;
-        color: #111;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 32px;
-        font-family: Georgia, "Times New Roman", serif;
-      }
-      .paper h2 {
-        text-align: center;
-        margin: 0;
-      }
-      .paper .pq,
-      .paper .pq-written {
-        margin: 0;
-        padding: 0;
-      }
-      .paper .pq-written > div {
-        margin: 0;
-        line-height: 1.25;
-      }
-      .paper .ans {
-        color: #0a6b2e;
-      }
-      .tools {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
-        align-items: center;
-      }
-      .toast {
-        position: fixed;
-        left: 50%;
-        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-        transform: translateX(-50%);
-        background: var(--ink);
-        color: var(--bg);
-        padding: 10px 18px;
-        border-radius: 8px;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s;
-      }
-      .toast.on {
-        opacity: 1;
-      }
-      .paper .ph {
-        font-size: 2.6rem;
-        font-weight: 400;
-        text-align: center;
-        margin: 0;
-        line-height: 1.15;
-      }
-      .paper .pa {
-        text-align: center;
-        font-size: 1.3rem;
-        margin: 6px 0;
-      }
-      .paper .pbox {
-        display: inline-block;
-        border: 3px double #111;
-        border-radius: 8px;
-        padding: 2px 16px;
-        font-size: 1.2rem;
-        text-align: center;
-      }
-      .paper .pm {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        border-top: 2px solid #111;
-        border-bottom: 2px solid #111;
-        padding: 8px 20px;
-        margin: 14px 0 16px;
-        line-height: 1.9;
-        font-size: 1.05rem;
-      }
-      .paper h3.sh {
-        text-align: left;
-        font-size: 1.2rem;
-        font-weight: 700;
-        margin: 14px 0 0;
-        padding: 0;
-      }
-      .lang-kd textarea,
-      .lang-kd input:not([type="radio"]):not([type="checkbox"]) {
-        font-family: "Kruti Dev 010", "Kruti Dev 011", Kruti_Dev_010, serif;
-        font-size: 1.3rem;
-      }
-      .lang-uni textarea,
-      .lang-uni input:not([type="radio"]):not([type="checkbox"]) {
-        font-family: "Noto Sans Devanagari", Mangal, "Nirmala UI", sans-serif;
-      }
-      html,
-      body {
-        width: 100%;
-        min-width: 0;
-        overflow-x: hidden;
-      }
-      img,
-      video,
-      canvas,
-      svg {
-        max-width: 100%;
-      }
-      .bar,
-      main,
-      .card,
-      .paper,
-      .grid,
-      .row,
-      .tools,
-      .tiles,
-      .row > *,
-      .grid > *,
-      .tiles > * {
-        min-width: 0;
-      }
-      input,
-      select,
-      textarea,
-      button {
-        max-width: 100%;
-      }
-      .paper {
-        overflow-wrap: anywhere;
-      }
-      @media (max-width: 700px) {
-        .bar {
-          padding: 10px 14px;
-          gap: 10px;
-        }
-        .logo {
-          font-size: 1rem;
-          min-width: 0;
-        }
-        nav {
-          width: 100%;
-          margin-left: 0;
-          gap: 5px;
-        }
-        nav a {
-          flex: 1 1 0;
-          text-align: center;
-          padding: 9px 7px;
-          font-size: 0.9rem;
-          white-space: normal;
-        }
-        main {
-          padding: 20px 14px 42px;
-        }
-        .hero {
-          padding-top: 20px;
-        }
-        .lead {
-          font-size: 1rem;
-        }
-        .grid {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .tiles {
-          grid-template-columns: repeat(
-            auto-fit,
-            minmax(min(100%, 220px), 1fr)
-          );
-        }
-        .tools {
-          align-items: stretch;
-        }
-        .tools .btn {
-          flex: 1 1 145px;
-        }
-      }
-      @media (max-width: 520px) {
-        h1 {
-          font-size: clamp(1.8rem, 9vw, 2.5rem);
-        }
-        h2 {
-          font-size: 1.15rem;
-        }
-        .bar {
-          align-items: flex-start;
-        }
-        nav a {
-          font-size: 0.78rem;
-          padding: 8px 4px;
-        }
-        main {
-          padding: 16px 12px 34px;
-        }
-        .hero {
-          padding-top: 16px;
-        }
-        .stats {
-          gap: 14px 22px;
-          margin-top: 20px;
-        }
-        .stats strong {
-          font-size: 1.5rem;
-        }
-        .tiles {
-          grid-template-columns: 1fr;
-          gap: 11px;
-          margin-top: 20px;
-        }
-        .card {
-          padding: 14px;
-        }
-        .row {
-          flex-direction: column;
-          gap: 4px;
-        }
-        .row > * {
-          flex: 1 1 auto !important;
-          width: 100%;
-        }
-        label {
-          margin-top: 11px;
-        }
-        .types button {
-          flex: 1 1 auto;
-          padding: 8px 10px;
-          font-size: 0.9rem;
-        }
-        .tools .btn {
-          flex: 1 1 100%;
-          width: 100%;
-        }
-        .toast {
-          width: calc(100% - 28px);
-          text-align: center;
-        }
-      }
-      @media (max-width: 360px) {
-        .logo {
-          font-size: 0.92rem;
-        }
-        nav a {
-          font-size: 0.72rem;
-        }
-      }
-      .modal {
-        position: fixed;
-        inset: 0;
-        background: rgba(10, 16, 32, 0.55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 18px;
-        z-index: 50;
-      }
-      .modal[hidden] {
-        display: none;
-      }
-      .mbox {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 20px;
-        width: 100%;
-        max-width: 420px;
-      }
-      .mact {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 18px;
-      }
-      .sheets {
-        width: 210mm;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      .sheet {
-        width: 210mm;
-        height: 297mm;
-        padding: 8mm 15mm 12mm;
-        position: relative;
-        flex: none;
-        overflow: hidden;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-      }
-      .sheet .sc {
-        height: 277mm;
-        display: flex;
-        flex-direction: column;
-      }
-      .sheet .blk {
-        flex-shrink: 0;
-      }
-      .sheet .pgn {
-        position: absolute;
-        bottom: 6mm;
-        left: 0;
-        right: 0;
-        text-align: center;
-        font-size: 10pt;
-        color: #555;
-      }
-      .tfbox {
-        display: inline-block;
-        min-width: 72px;
-        min-height: 1.7em;
-        border: 1.5px solid currentColor;
-        padding: 0 8px;
-        text-align: center;
-        line-height: 1.6em;
-      }
-      @page {
-        size: A4;
-        margin: 0;
-      }
-      @media print {
-        header,
-        .tools,
-        .noprint,
-        .toast,
-        #paper > h1 {
-          display: none !important;
-        }
-        body {
-          background: #fff;
-        }
-        main {
-          padding: 0;
-        }
-        .pgn {
-          display: none !important;
-        }
-        .sheets {
-          display: block !important;
-          gap: 0;
-          zoom: 1 !important;
-        }
-        .sheet {
-          border: 0;
-          box-shadow: none;
-          height: 296mm;
-          break-after: page;
-          page-break-after: always;
-        }
-        .sheet:last-child {
-          break-after: auto;
-          page-break-after: auto;
-        }
-        .page {
-          display: none !important;
-        }
-        #paper {
-          display: block !important;
-        }
-      }
-    </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari&display=swap"
-    />
-  </head>
-  <body>
-    <header>
-      <div class="bar">
-        <div class="logo">
-          <i></i><span id="schoolName">P.G.N. Public School</span>
-        </div>
-        <nav>
-          <a href="#home" data-p="home">Home</a
-          ><a href="#create" data-p="create">Create questions</a
-          ><a href="#paper" data-p="paper">Question paper</a>
-        </nav>
-      </div>
-    </header>
-    <main>
-      <section class="page" id="home">
-        <div class="hero">
-          <h1>Write the test.<br />Print it today.</h1>
-          <p class="lead">
-            Question Studio helps teachers build multiple choice, fill in the
-            blank, true/false and written questions, then turn them into a
-            ready-to-print paper with an answer key.
-          </p>
-          <div class="stats">
-            <div><strong id="sTotal">0</strong>questions saved</div>
-            <div><strong id="sMarks">0</strong>total marks</div>
-            <div><strong id="sSubj">0</strong>subjects</div>
-          </div>
-        </div>
-        <div class="tiles">
-          <a class="tile main" href="#create"
-            ><b>Create questions</b
-            ><span
-              >Pick a type, type your question, save it to the bank.</span
-            ></a
-          >
-          <a class="tile" href="#paper"
-            ><b>Build a question paper</b
-            ><span>Add a header, print or save as PDF.</span></a
-          >
-          <a class="tile" href="#create" id="rename"
-            ><b>Rename your school</b
-            ><span>Click here to change the name shown in the header.</span></a
-          >
-        </div>
-      </section>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P.G.N. Public School – Question Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f5fb;--surface:#fff;--ink:#16213a;--muted:#5a6785;--line:#d9e0ee;--brand:#1d3a8a;--brand-ink:#fff;--accent:#f2b705;--ok:#14803c;--bad:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-family:"Bricolage Grotesque",system-ui,sans-serif;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1628;--surface:#18223c;--ink:#e9eefc;--muted:#9aa8c9;--line:#2a3658;--brand:#8fa8ff;--brand-ink:#0f1628;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1628;--surface:#18223c;--ink:#e9eefc;--muted:#9aa8c9;--line:#2a3658;--brand:#8fa8ff;--brand-ink:#0f1628;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
+.bar{max-width:1040px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:10px}
+.logo i{width:28px;height:28px;border-radius:50% 50% 50% 4px;background:var(--accent);display:inline-block}
+nav{display:flex;gap:6px;margin-left:auto}
+nav a{padding:8px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600}
+nav a.on{background:var(--brand);color:var(--brand-ink)}
+main{max-width:1040px;margin:auto;padding:24px 18px 60px}
+.page{display:none}.page.on{display:block}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{margin:0 0 14px;font-size:1.3rem}
+.lead{color:var(--muted);max-width:56ch;font-size:1.1rem}
+.hero{padding:30px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:26px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:inherit;display:block}
+.tile b{display:block;font-size:1.05rem;margin-bottom:4px}
+.tile span{color:var(--muted);font-size:.95rem}
+.tile.main{background:var(--brand);color:var(--brand-ink);border-color:transparent}
+.tile.main span{color:inherit;opacity:.85}
+.stats{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
+.stats div{font-size:.95rem;color:var(--muted)}
+.stats strong{display:block;font-size:1.8rem;color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 13px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer}
+.types button.on{background:var(--accent);border-color:var(--accent);color:#16213a}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--brand);color:var(--brand-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.opt{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.opt input[type=radio],.opt input[type=checkbox]{width:auto;accent-color:var(--brand)}
+.hint{color:var(--muted);font-size:.85rem;margin:4px 0 0}
+.q{border-bottom:1px solid var(--line);padding:14px 0}.q:last-child{border:0}
+.tag{display:inline-block;font-size:.78rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin-right:6px;color:var(--muted)}
+.blank{display:inline-block;min-width:90px;border-bottom:2px solid var(--ink);margin:0 4px}
+.ans{color:var(--ok);font-weight:600}
+.empty{color:var(--muted);padding:22px 0;text-align:center}
+.paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:32px;font-family:Georgia,"Times New Roman",serif}
+.paper h2{text-align:center;margin:0}
+.paper .pq,.paper .pq-written{margin:0;padding:0}
+.paper .pq-written>div{margin:0;line-height:1.25}
+.paper .ans{color:#0a6b2e}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.paper .ph{font-size:2.6rem;font-weight:400;text-align:center;margin:0;line-height:1.15}
+.paper .pa{text-align:center;font-size:1.3rem;margin:6px 0}
+.paper .pbox{display:inline-block;border:3px double #111;border-radius:8px;padding:2px 16px;font-size:1.2rem;text-align:center}
+.paper .pm{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #111;border-bottom:2px solid #111;padding:8px 20px;margin:14px 0 16px;line-height:1.9;font-size:1.05rem}
+.paper h3.sh{text-align:left;font-size:1.2rem;font-weight:700;margin:14px 0 0;padding:0}
+.lang-kd textarea,.lang-kd input:not([type=radio]):not([type=checkbox]){font-family:"Kruti Dev 010","Kruti Dev 011",Kruti_Dev_010,serif;font-size:1.3rem}
+.lang-uni textarea,.lang-uni input:not([type=radio]):not([type=checkbox]){font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif}
+html,body{width:100%;min-width:0;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+.bar,main,.card,.paper,.grid,.row,.tools,.tiles,.row>*,.grid>*,.tiles>*{min-width:0}
+input,select,textarea,button{max-width:100%}
+.paper{overflow-wrap:anywhere}
+@media (max-width:700px){
+.bar{padding:10px 14px;gap:10px}.logo{font-size:1rem;min-width:0}
+nav{width:100%;margin-left:0;gap:5px}
+nav a{flex:1 1 0;text-align:center;padding:9px 7px;font-size:.9rem;white-space:normal}
+main{padding:20px 14px 42px}.hero{padding-top:20px}.lead{font-size:1rem}
+.grid{grid-template-columns:minmax(0,1fr)}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.tools{align-items:stretch}.tools .btn{flex:1 1 145px}}
+@media (max-width:520px){
+h1{font-size:clamp(1.8rem,9vw,2.5rem)}h2{font-size:1.15rem}
+.bar{align-items:flex-start}nav a{font-size:.78rem;padding:8px 4px}
+main{padding:16px 12px 34px}.hero{padding-top:16px}
+.stats{gap:14px 22px;margin-top:20px}.stats strong{font-size:1.5rem}
+.tiles{grid-template-columns:1fr;gap:11px;margin-top:20px}
+.card{padding:14px}
+.row{flex-direction:column;gap:4px}.row>*{flex:1 1 auto!important;width:100%}
+label{margin-top:11px}
+.types button{flex:1 1 auto;padding:8px 10px;font-size:.9rem}
+.tools .btn{flex:1 1 100%;width:100%}
+.toast{width:calc(100% - 28px);text-align:center}}
+@media (max-width:360px){.logo{font-size:.92rem}nav a{font-size:.72rem}}
+.modal{position:fixed;inset:0;background:rgba(10,16,32,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal[hidden]{display:none}
+.mbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:420px}
+.mact{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.sheets{width:210mm;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.sheet{width:210mm;height:297mm;padding:8mm 15mm 12mm;position:relative;flex:none;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.sheet .sc{height:277mm;display:flex;flex-direction:column}
+.sheet .blk{flex-shrink:0}
+.sheet .pgn{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:10pt;color:#555}
+.tfbox{display:inline-block;min-width:72px;min-height:1.7em;border:1.5px solid currentColor;padding:0 8px;text-align:center;line-height:1.6em}
+@page{size:A4;margin:0}
+@media print{header,.tools,.noprint,.toast,#paper>h1{display:none!important}body{background:#fff}main{padding:0}.pgn{display:none!important}.sheets{display:block!important;gap:0;zoom:1!important}.sheet{border:0;box-shadow:none;height:296mm;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.page{display:none!important}#paper{display:block!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari&display=swap">
+</head>
+<body>
+<header><div class="bar">
+<div class="logo"><i></i><span id="schoolName">P.G.N. Public School</span></div>
+<nav><a href="#home" data-p="home">Home</a><a href="#create" data-p="create">Create questions</a><a href="#paper" data-p="paper">Question paper</a></nav>
+</div></header>
+<main>
+<section class="page" id="home">
+<div class="hero">
+<h1>Write the test.<br>Print it today.</h1>
+<p class="lead">Question Studio helps teachers build multiple choice, fill in the blank, true/false and written questions, then turn them into a ready-to-print paper with an answer key.</p>
+<div class="stats"><div><strong id="sTotal">0</strong>questions saved</div><div><strong id="sMarks">0</strong>total marks</div><div><strong id="sSubj">0</strong>subjects</div></div>
+</div>
+<div class="tiles">
+<a class="tile main" href="#create"><b>Create questions</b><span>Pick a type, type your question, save it to the bank.</span></a>
+<a class="tile" href="#paper"><b>Build a question paper</b><span>Add a header, print or save as PDF.</span></a>
+<a class="tile" href="#create" id="rename"><b>Rename your school</b><span>Click here to change the name shown in the header.</span></a>
+</div>
+</section>
 
-      <section class="page" id="create">
-        <h1 style="font-size: 2rem">Create a question</h1>
-        <div class="grid">
-          <div class="card">
-            <label style="margin-top: 0">Question type</label>
-            <div class="types" id="types"></div>
-            <label>Typing language</label>
-            <div class="types" id="langs"></div>
-            <p class="hint" id="langHint"></p>
-            <div class="row">
-              <div hidden>
-                <label>Subject</label
-                ><input
-                  id="subject"
-                  list="subjects"
-                  placeholder="e.g. Science"
-                /><datalist id="subjects"></datalist>
-              </div>
-              <div hidden>
-                <label>Class</label><input id="klass" placeholder="e.g. 7" />
-              </div>
-              <div>
-                <label>Marks</label
-                ><input id="marks" type="number" min="0" step="0.5" value="1" />
-              </div>
-            </div>
-            <div id="fields"></div>
-            <div style="display: flex; gap: 10px; margin-top: 18px">
-              <button class="btn" id="save">Save question</button
-              ><button class="btn ghost" id="clear">Clear form</button>
-            </div>
-            <p
-              id="err"
-              role="alert"
-              style="color: var(--bad); font-weight: 600; margin: 10px 0 0"
-            ></p>
-          </div>
-          <div class="card">
-            <h2>Live preview</h2>
-            <div id="live" class="q" style="border: 0"></div>
-            <hr
-              style="
-                border: 0;
-                border-top: 1px solid var(--line);
-                margin: 18px 0;
-              "
-            />
-            <h2>Question bank (<span id="count">0</span>)</h2>
-            <div id="bank"></div>
-          </div>
-        </div>
-      </section>
+<section class="page" id="create">
+<h1 style="font-size:2rem">Create a question</h1>
+<div class="grid">
+<div class="card">
+<label style="margin-top:0">Question type</label>
+<div class="types" id="types"></div>
+<label>Typing language</label>
+<div class="types" id="langs"></div>
+<p class="hint" id="langHint"></p>
+<div class="row">
+<div hidden><label>Subject</label><input id="subject" list="subjects" placeholder="e.g. Science"><datalist id="subjects"></datalist></div>
+<div hidden><label>Class</label><input id="klass" placeholder="e.g. 7"></div>
+<div><label>Marks</label><input id="marks" type="number" min="0" step="0.5" value="1"></div>
+</div>
+<div id="fields"></div>
+<div style="display:flex;gap:10px;margin-top:18px"><button class="btn" id="save">Save question</button><button class="btn ghost" id="clear">Clear form</button></div>
+<p id="err" role="alert" style="color:var(--bad);font-weight:600;margin:10px 0 0"></p>
+</div>
+<div class="card">
+<h2>Live preview</h2>
+<div id="live" class="q" style="border:0"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2>Question bank (<span id="count">0</span>)</h2>
+<div id="bank"></div>
+</div>
+</div>
+</section>
 
-      <section class="page" id="paper">
-        <h1 style="font-size: 2rem">Question paper</h1>
-        <div class="card noprint" style="margin-bottom: 16px">
-          <div class="row">
-            <div hidden>
-              <label style="margin-top: 0">Subject</label
-              ><select id="fSubj"></select>
-            </div>
-            <div hidden>
-              <label style="margin-top: 0">Class</label
-              ><select id="fClass"></select>
-            </div>
-            <div>
-              <label style="margin-top: 0">Exam title</label
-              ><input id="pTitle" value="Second Terminal Examination" />
-            </div>
-            <div>
-              <label style="margin-top: 0">Examination time</label
-              ><input id="pTime" value="1 hour" />
-            </div>
-          </div>
-          <div class="row">
-            <div style="flex: 2">
-              <label>School address</label
-              ><input id="pAddr" placeholder="Street, city, PIN" />
-            </div>
-            <div>
-              <label>Class name</label
-              ><input id="pClass" placeholder="e.g. Nursery or 7-A" />
-            </div>
-            <div>
-              <label>Subject (heading)</label
-              ><input id="pSub" placeholder="e.g. English" />
-            </div>
-            <div>
-              <label>Full marks</label
-              ><input id="pFull" type="number" min="0" placeholder="Auto" />
-            </div>
-          </div>
-          <div class="row">
-            <div>
-              <label>Question numbering</label
-              ><select id="pNum">
-                <option value="alpha">(a) (b) (c)</option>
-                <option value="num">1. 2. 3.</option>
-                <option value="q">Q1. Q2. Q3.</option>
-                <option value="kdv">(क) (ख) (ग) – Hindi Kruti Dev</option>
-                <option value="univ">(क) (ख) (ग) – Hindi Unicode</option>
-              </select>
-            </div>
-            <div>
-              <label>Option labels</label
-              ><select id="pOpt">
-                <option value="roman">(i) (ii) (iii)</option>
-                <option value="alpha">(a) (b) (c)</option>
-                <option value="ALPHA">A. B. C.</option>
-                <option value="kd1">(क) (ख) (ग) (घ) – Hindi Kruti Dev</option>
-                <option value="kd2">(अ) (ब) (स) (द) – Hindi Kruti Dev</option>
-              </select>
-            </div>
-            <div>
-              <label>Options layout</label
-              ><select id="pLay">
-                <option value="row">In a row</option>
-                <option value="list">One per line</option>
-              </select>
-            </div>
-          </div>
-          <div class="row">
-            <div style="flex: 2">
-              <label>Student details line (optional)</label>
-              <div style="display: flex; gap: 20px; padding-top: 8px">
-                <label
-                  style="
-                    display: flex;
-                    gap: 6px;
-                    align-items: center;
-                    margin: 0;
-                    font-weight: 600;
-                  "
-                  ><input type="checkbox" id="pName" style="width: auto" />
-                  Name</label
-                ><label
-                  style="
-                    display: flex;
-                    gap: 6px;
-                    align-items: center;
-                    margin: 0;
-                    font-weight: 600;
-                  "
-                  ><input type="checkbox" id="pRoll" style="width: auto" /> Roll
-                  no</label
-                ><label
-                  style="
-                    display: flex;
-                    gap: 6px;
-                    align-items: center;
-                    margin: 0;
-                    font-weight: 600;
-                  "
-                  ><input type="checkbox" id="pInv" style="width: auto" />
-                  Invigilator sign</label
-                >
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div style="flex: 2">
-              <label>Paper font (language)</label>
-              <select id="pFontSel">
-                <optgroup label="English">
-                  <option>Times New Roman</option>
-                  <option>Arial</option>
-                  <option>Calibri</option>
-                  <option>Cambria</option>
-                  <option>Georgia</option>
-                  <option>Verdana</option>
-                </optgroup>
-                <optgroup label="Hindi / Marathi / Nepali">
-                  <option>Mangal</option>
-                  <option>Nirmala UI</option>
-                  <option>Kokila</option>
-                  <option>Aparajita</option>
-                  <option>Noto Sans Devanagari</option>
-                </optgroup>
-                <optgroup label="Other Indian languages">
-                  <option value="Vrinda">Vrinda (Bengali)</option>
-                  <option value="Latha">Latha (Tamil)</option>
-                  <option value="Gautami">Gautami (Telugu)</option>
-                  <option value="Shruti">Shruti (Gujarati)</option>
-                  <option value="Raavi">Raavi (Punjabi)</option>
-                  <option value="Kartika">Kartika (Malayalam)</option>
-                </optgroup>
-                <option value="__c">Custom font name…</option>
-              </select>
-              <input
-                id="pFont"
-                placeholder="Type any font installed on your computer"
-                style="display: none; margin-top: 8px"
-              />
-            </div>
-            <div>
-              <label>Font size (pt)</label
-              ><input
-                id="pFS"
-                type="number"
-                min="8"
-                max="24"
-                step="0.5"
-                value="12"
-              />
-            </div>
-          </div>
-          <div class="row">
-            <div>
-              <label
-                style="
-                  display: flex;
-                  gap: 6px;
-                  align-items: center;
-                  font-weight: 600;
-                "
-                ><input type="checkbox" id="pSec" checked style="width: auto" />
-                Show question type headings</label
-              >
-              <div class="row">
-                <div style="flex: 2">
-                  <label>Heading numbering</label
-                  ><select id="pHN">
-                    <option value="none">None</option>
-                    <option value="num">1. 2. 3.</option>
-                    <option value="q">Q1. Q2. Q3.</option>
-                    <option value="alpha">A. B. C.</option>
-                    <option value="roman">I. II. III.</option>
-                    <option value="sec">Section A, Section B</option>
-                  </select>
-                </div>
-                <div>
-                  <label>Heading font size (pt)</label
-                  ><input
-                    id="pHS"
-                    type="number"
-                    min="8"
-                    max="40"
-                    step="0.5"
-                    value="14"
-                  />
-                </div>
-              </div>
-              <details style="margin-top: 8px">
-                <summary style="cursor: pointer; color: var(--muted)">
-                  Edit heading names
-                </summary>
-                <div
-                  style="
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-                    gap: 10px;
-                  "
-                >
-                  <div>
-                    <label>Multiple choice</label
-                    ><input
-                      id="sec_mcq"
-                      placeholder="Tick (✓) the correct options :-"
-                    />
-                  </div>
-                  <div>
-                    <label>Fill in the blank</label
-                    ><input id="sec_blank" placeholder="Fill in the Blanks" />
-                  </div>
-                  <div>
-                    <label>True / False</label
-                    ><input
-                      id="sec_tf"
-                      placeholder="Write ‘T’ for True or ‘F’ for False :-"
-                    />
-                  </div>
-                  <div>
-                    <label>Answer the following question</label
-                    ><input
-                      id="sec_short"
-                      placeholder="Answer the following question"
-                    />
-                  </div>
-                  <div>
-                    <label>Match the following</label
-                    ><input
-                      id="sec_match"
-                      placeholder="Match the following :-"
-                    />
-                  </div>
-                  <div>
-                    <label>Custom (essay / application)</label
-                    ><input
-                      id="sec_custom"
-                      placeholder="Write the following :-"
-                    />
-                  </div>
-                </div>
-              </details>
-            </div>
-          </div>
-        </div>
-        <div class="tools">
-          <label
-            style="
-              margin: 0;
-              display: flex;
-              gap: 6px;
-              align-items: center;
-              font-weight: 600;
-            "
-            ><input type="checkbox" id="showKey" style="width: auto" /> Show
-            answer key</label
-          >
-          <button class="btn" id="print" style="margin-left: auto">
-            Print / Save as PDF
-          </button>
-          <button class="btn" id="word">Export to Word</button>
-        </div>
-        <div id="paperBody"></div>
-      </section>
-    </main>
-    <div class="modal" id="modal" hidden>
-      <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt">
-        <h2 id="mt">Rename your school</h2>
-        <label for="schoolIn" style="margin-top: 0">School name</label
-        ><input id="schoolIn" />
-        <div class="mact">
-          <button class="btn ghost" id="mCancel">Cancel</button
-          ><button class="btn" id="mSave">Save</button>
-        </div>
-      </div>
-    </div>
-    <div class="toast" id="toast"></div>
+<section class="page" id="paper">
+<h1 style="font-size:2rem">Question paper</h1>
+<div class="card noprint" style="margin-bottom:16px">
+<div class="row">
+<div hidden><label style="margin-top:0">Subject</label><select id="fSubj"></select></div>
+<div hidden><label style="margin-top:0">Class</label><select id="fClass"></select></div>
+<div><label style="margin-top:0">Exam title</label><input id="pTitle" value="Second Terminal Examination"></div>
+<div><label style="margin-top:0">Examination time</label><input id="pTime" value="1 hour"></div>
+</div>
+<div class="row">
+<div style="flex:2"><label>School address</label><input id="pAddr" placeholder="Street, city, PIN"></div>
+<div><label>Class name</label><input id="pClass" placeholder="e.g. Nursery or 7-A"></div>
+<div><label>Subject (heading)</label><input id="pSub" placeholder="e.g. English"></div>
+<div><label>Full marks</label><input id="pFull" type="number" min="0" placeholder="Auto"></div>
+</div>
+<div class="row">
+<div><label>Question numbering</label><select id="pNum"><option value="alpha">(a) (b) (c)</option><option value="num">1. 2. 3.</option><option value="q">Q1. Q2. Q3.</option><option value="kdv">(क) (ख) (ग) – Hindi Kruti Dev</option><option value="univ">(क) (ख) (ग) – Hindi Unicode</option></select></div>
+<div><label>Option labels</label><select id="pOpt"><option value="roman">(i) (ii) (iii)</option><option value="alpha">(a) (b) (c)</option><option value="ALPHA">A. B. C.</option><option value="kd1">(क) (ख) (ग) (घ) – Hindi Kruti Dev</option><option value="kd2">(अ) (ब) (स) (द) – Hindi Kruti Dev</option></select></div>
+<div><label>Options layout</label><select id="pLay"><option value="row">In a row</option><option value="list">One per line</option></select></div>
+</div>
+<div class="row">
+<div style="flex:2"><label>Student details line (optional)</label>
+<div style="display:flex;gap:20px;padding-top:8px"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:600"><input type="checkbox" id="pName" style="width:auto"> Name</label><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:600"><input type="checkbox" id="pRoll" style="width:auto"> Roll no</label><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:600"><input type="checkbox" id="pInv" style="width:auto"> Invigilator sign</label></div></div>
+</div>
+<div class="row">
+<div style="flex:2"><label>Paper font (language)</label>
+<select id="pFontSel"><optgroup label="English"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Verdana</option></optgroup><optgroup label="Hindi / Marathi / Nepali"><option>Mangal</option><option>Nirmala UI</option><option>Kokila</option><option>Aparajita</option><option>Noto Sans Devanagari</option></optgroup><optgroup label="Other Indian languages"><option value="Vrinda">Vrinda (Bengali)</option><option value="Latha">Latha (Tamil)</option><option value="Gautami">Gautami (Telugu)</option><option value="Shruti">Shruti (Gujarati)</option><option value="Raavi">Raavi (Punjabi)</option><option value="Kartika">Kartika (Malayalam)</option></optgroup><option value="__c">Custom font name…</option></select>
+<input id="pFont" placeholder="Type any font installed on your computer" style="display:none;margin-top:8px"></div>
+<div><label>Font size (pt)</label><input id="pFS" type="number" min="8" max="24" step="0.5" value="12"></div>
+</div>
+<div class="row"><div>
+<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="pSec" checked style="width:auto"> Show question type headings</label>
+<div class="row"><div style="flex:2"><label>Heading numbering</label><select id="pHN"><option value="none">None</option><option value="num">1. 2. 3.</option><option value="q">Q1. Q2. Q3.</option><option value="alpha">A. B. C.</option><option value="roman">I. II. III.</option><option value="sec">Section A, Section B</option></select></div>
+<div><label>Heading font size (pt)</label><input id="pHS" type="number" min="8" max="40" step="0.5" value="14"></div></div>
+<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted)">Edit heading names</summary>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+<div><label>Multiple choice</label><input id="sec_mcq" placeholder="Tick (✓) the correct options :-"></div>
+<div><label>Fill in the blank</label><input id="sec_blank" placeholder="Fill in the Blanks"></div>
+<div><label>True / False</label><input id="sec_tf" placeholder="Write ‘T’ for True or ‘F’ for False :-"></div>
+<div><label>Answer the following question</label><input id="sec_short" placeholder="Answer the following question"></div>
+<div><label>Match the following</label><input id="sec_match" placeholder="Match the following :-"></div>
+<div><label>Custom (essay / application)</label><input id="sec_custom" placeholder="Write the following :-"></div>
+</div></details></div></div>
+</div>
+<div class="tools">
+<label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="showKey" style="width:auto"> Show answer key</label>
+<button class="btn" id="print" style="margin-left:auto">Print / Save as PDF</button>
+<button class="btn" id="word">Export to Word</button>
+</div>
+<div id="paperBody"></div>
+</section>
+</main>
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Rename your school</h2><label for="schoolIn" style="margin-top:0">School name</label><input id="schoolIn"><div class="mact"><button class="btn ghost" id="mCancel">Cancel</button><button class="btn" id="mSave">Save</button></div></div></div>
+<div class="toast" id="toast"></div>
 
-    <script>
-      var TYPES = {
-        mcq: "Multiple choice",
-        blank: "Fill in the blank",
-        tf: "True / False",
-        short: "Answer the following question",
-        match: "Match the following",
-        custom: "Custom (essay / application)",
-      };
-      var KEY = "qstudio.v1",
-        bank = [],
-        school = "P.G.N. Public School",
-        type = "mcq",
-        opts = ["", ""],
-        correct = [0],
-        multi = false,
-        tf = "True",
-        editing = null;
-      function $(id) {
-        return document.getElementById(id);
-      }
-      function esc(s) {
-        return String(s).replace(/[&<>"]/g, function (c) {
-          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-        });
-      }
-      function load() {
-        try {
-          var d = JSON.parse(localStorage.getItem(KEY) || "null");
-          if (d) {
-            bank = (d.bank || []).map(function (q) {
-              if (q.type === "long") q.type = "short";
-              return q;
-            });
-            school = d.school || school;
-          }
-        } catch (e) {}
-      }
-      function persist() {
-        try {
-          localStorage.setItem(
-            KEY,
-            JSON.stringify({ bank: bank, school: school }),
-          );
-        } catch (e) {}
-      }
-      function toast(m) {
-        var t = $("toast");
-        t.textContent = m;
-        t.classList.add("on");
-        setTimeout(function () {
-          t.classList.remove("on");
-        }, 1800);
-      }
-      function route() {
-        var p = (location.hash || "#home").slice(1);
-        if (!$(p)) p = "home";
-        document.querySelectorAll(".page").forEach(function (e) {
-          e.classList.toggle("on", e.id === p);
-        });
-        document.querySelectorAll("nav a").forEach(function (a) {
-          a.classList.toggle("on", a.dataset.p === p);
-        });
-        if (p === "home") stats();
-        if (p === "paper") renderPaper();
-        window.scrollTo(0, 0);
-      }
-      window.addEventListener("hashchange", route);
+<script>
+var TYPES={mcq:"Multiple choice",blank:"Fill in the blank",tf:"True / False",short:"Answer the following question",match:"Match the following",custom:"Custom (essay / application)"};
+var KEY="qstudio.v1",bank=[],school="P.G.N. Public School",type="mcq",opts=["",""],correct=[0],multi=false,tf="True",editing=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){bank=(d.bank||[]).map(function(q){if(q.type==="long")q.type="short";return q});school=d.school||school}}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({bank:bank,school:school}))}catch(e){}}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1800)}
+function route(){var p=(location.hash||"#home").slice(1);if(!$(p))p="home";
+document.querySelectorAll(".page").forEach(function(e){e.classList.toggle("on",e.id===p)});
+document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.dataset.p===p)});
+if(p==="home")stats();if(p==="paper")renderPaper();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
 
-      var lang = "en",
-        LANGS = {
-          en: "English",
-          kd: "हिन्दी (Kruti Dev)",
-          uni: "हिन्दी (Unicode)",
-        };
-      var KDF = '"Kruti Dev 010","Kruti Dev 011",Kruti_Dev_010,serif',
-        UNF = '"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif';
-      function tx(q, h) {
-        return q.lang === "kd"
-          ? "<span style='font-family:" +
-              KDF.replace(/"/g, "&quot;") +
-              ";font-size:1.25em'>" +
-              h +
-              "</span>"
-          : q.lang === "uni"
-            ? "<span style='font-family:" +
-              UNF.replace(/"/g, "&quot;") +
-              "'>" +
-              h +
-              "</span>"
-            : h;
-      }
-      function drawLangs() {
-        $("langs").innerHTML = Object.keys(LANGS)
-          .map(function (k) {
-            return (
-              '<button type="button" data-l="' +
-              k +
-              '" class="' +
-              (k === lang ? "on" : "") +
-              '">' +
-              LANGS[k] +
-              "</button>"
-            );
-          })
-          .join("");
-        $("fields").className = "lang-" + lang;
-        $("langHint").textContent =
-          lang === "kd"
-            ? "Type with your Kruti Dev keyboard. The Kruti Dev 010 font must be installed on your computer to see the Hindi correctly."
-            : lang === "uni"
-              ? "Type Hindi with any Unicode keyboard, such as the Windows Hindi keyboard or Google Input Tools."
-              : "";
-      }
-      $("langs").addEventListener("click", function (e) {
-        var l = e.target.dataset.l;
-        if (l) {
-          lang = l;
-          drawLangs();
-          live();
-        }
-      });
-      function drawTypes() {
-        $("types").innerHTML = Object.keys(TYPES)
-          .map(function (k) {
-            return (
-              '<button type="button" data-t="' +
-              k +
-              '" class="' +
-              (k === type ? "on" : "") +
-              '">' +
-              TYPES[k] +
-              "</button>"
-            );
-          })
-          .join("");
-      }
-      $("types").addEventListener("click", function (e) {
-        var t = e.target.dataset.t;
-        if (t) {
-          type = t;
-          if (t === "custom") correct = [];
-          else if (!correct.length) correct = [0];
-          drawTypes();
-          drawFields();
-          live();
-        }
-      });
+var lang="en",LANGS={en:"English",kd:"हिन्दी (Kruti Dev)",uni:"हिन्दी (Unicode)"};
+var KDF='"Kruti Dev 010","Kruti Dev 011",Kruti_Dev_010,serif',UNF='"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif';
+function tx(q,h){return q.lang==="kd"?"<span style='font-family:"+KDF.replace(/"/g,"&quot;")+";font-size:1.25em'>"+h+"</span>":q.lang==="uni"?"<span style='font-family:"+UNF.replace(/"/g,"&quot;")+"'>"+h+"</span>":h}
+function drawLangs(){$("langs").innerHTML=Object.keys(LANGS).map(function(k){return '<button type="button" data-l="'+k+'" class="'+(k===lang?"on":"")+'">'+LANGS[k]+"</button>"}).join("");$("fields").className="lang-"+lang;
+$("langHint").textContent=lang==="kd"?"Type with your Kruti Dev keyboard. The Kruti Dev 010 font must be installed on your computer to see the Hindi correctly.":lang==="uni"?"Type Hindi with any Unicode keyboard, such as the Windows Hindi keyboard or Google Input Tools.":""}
+$("langs").addEventListener("click",function(e){var l=e.target.dataset.l;if(l){lang=l;drawLangs();live()}});
+function drawTypes(){$("types").innerHTML=Object.keys(TYPES).map(function(k){return '<button type="button" data-t="'+k+'" class="'+(k===type?"on":"")+'">'+TYPES[k]+"</button>"}).join("")}
+$("types").addEventListener("click",function(e){var t=e.target.dataset.t;if(t){type=t;if(t==="custom")correct=[];else if(!correct.length)correct=[0];drawTypes();drawFields();live()}});
 
-      var pairs = [
-        { a: "", b: "" },
-        { a: "", b: "" },
-      ];
-      function drawFields() {
-        var h =
-          (type === "custom"
-            ? '<label>Heading for this question (optional)</label><input id="qhead" placeholder="e.g. Write an essay on any one of the following" value="' +
-              esc(val("qhead")) +
-              '">'
-            : "") + "<label>Question</label>";
-        if (type === "blank") {
-          h +=
-            '<textarea id="qtext" style="min-height:140px" placeholder="Type the questions with numbers, for example:\n1. The capital of India is ________.\n2. Water boils at ......... degrees.\n3. The sun rises in the [[east]].">' +
-            esc(val("qtext")) +
-            '</textarea><p class="hint">Type your questions with numbers (1. 2. 3.): each numbered line becomes its own question. For a blank, type ________ or ........., or select the missing word and press Insert blank (this also saves the answer for the answer key).</p><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn ghost sm" id="insBlank">Insert blank</button><button type="button" class="btn ghost sm" id="insEmpty">Add empty blank</button></div>';
-        } else if (type === "short") {
-          h +=
-            '<textarea id="qtext" style="min-height:140px" placeholder="Type the questions with numbers, for example:\n1. What is a noun?\n2. Write two examples of a verb.">' +
-            esc(val("qtext")) +
-            '</textarea><p class="hint">Type your questions with numbers (1. 2. 3.). Each numbered line becomes its own question and gets the paper\u2019s question numbering automatically.</p>';
-        } else if (type === "mcq") {
-          h +=
-            '<textarea id="qtext" style="min-height:110px" placeholder="One question: type it here and fill the option boxes below.\n\nMany questions at once:\n1. What is 2 + 2?\n(a) 3\n(b) 4*\n(c) 5\n2. Next question...">' +
-            esc(val("qtext")) +
-            '</textarea><p class="hint">To add many MCQs at once, type them with numbers (1. 2. 3.) and give the options below each one as (a) (b) (c). Put * after the correct option, or add a line like Ans: b. Each question gets its number automatically. For a single question, use the option boxes below.</p>';
-        } else if (type === "tf") {
-          h +=
-            '<textarea id="qtext" style="min-height:110px" placeholder="Type the statements with numbers, for example:\n1. The sun rises in the east. [T]\n2. A triangle has four sides. [F]">' +
-            esc(val("qtext")) +
-            '</textarea><p class="hint">Type one statement, or many numbered statements (1. 2. 3.). End a statement with [T] or [F] to set its answer; otherwise the correct answer chosen below is used.</p>';
-        } else if (type === "match") {
-          h +=
-            '<textarea id="qtext" style="min-height:110px" placeholder="Optional question text, or type the pairs quickly:\n1. Dog = Bark\n2. Cat = Meow\n3. Cow = Moo">' +
-            esc(val("qtext")) +
-            '</textarea><p class="hint">Optional. To add pairs quickly, type them as 1. Dog = Bark (use =, -> or | between the two sides). These pairs are used instead of the boxes below.</p>';
-        } else if (type === "custom") {
-          h +=
-            '<textarea id="qtext" style="min-height:120px" placeholder="Type the essay topic, application or any customised question">' +
-            esc(val("qtext")) +
-            '</textarea><p class="hint">Use this for essays, applications, letters or any question of your own. Press Enter for a new line. To add many at once, type them with numbers (1. 2. 3.): each becomes its own question under the common heading. If you add a heading above (single question), it gets its own heading in the paper.</p>';
-        } else {
-          h +=
-            '<textarea id="qtext" placeholder="Type your question here">' +
-            esc(val("qtext")) +
-            "</textarea>";
-        }
-        if (type === "mcq" || type === "custom") {
-          var ck = multi || type === "custom";
-          if (type === "custom")
-            h +=
-              "<label>Options (optional): add options like a multiple choice question, and tick the correct answer if needed</label>";
-          else
-            h +=
-              '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="multi" style="width:auto"' +
-              (multi ? " checked" : "") +
-              "> Allow more than one correct answer</label><label>Options (mark the correct one)</label>";
-          opts.forEach(function (o, i) {
-            h +=
-              '<div class="opt"><input type="' +
-              (ck ? "checkbox" : "radio") +
-              '" name="c" data-c="' +
-              i +
-              '"' +
-              (correct.indexOf(i) > -1 ? " checked" : "") +
-              ' aria-label="Correct option ' +
-              (i + 1) +
-              '"><input data-o="' +
-              i +
-              '" value="' +
-              esc(o) +
-              '" placeholder="Option ' +
-              String.fromCharCode(65 + i) +
-              '"><button type="button" class="btn ghost sm" data-r="' +
-              i +
-              '" aria-label="Remove option">×</button></div>';
-          });
-          h +=
-            '<button type="button" class="btn ghost sm" id="addOpt">Add option</button>';
-        }
-        if (type === "match") {
-          h += "<label>Pairs (type each item and its match)</label>";
-          pairs.forEach(function (p, i) {
-            h +=
-              '<div class="opt"><input data-pa="' +
-              i +
-              '" value="' +
-              esc(p.a) +
-              '" placeholder="Column A item ' +
-              (i + 1) +
-              '"><input data-pb="' +
-              i +
-              '" value="' +
-              esc(p.b) +
-              '" placeholder="Its match (Column B)"><button type="button" class="btn ghost sm" data-pr="' +
-              i +
-              '" aria-label="Remove pair">×</button></div>';
-          });
-          h +=
-            '<button type="button" class="btn ghost sm" id="addPair">Add pair</button><p class="hint">The question above is optional: leave it empty to show only the heading and the two columns. In the paper, Column B is shuffled automatically and the answer key shows the correct matches.</p>';
-        }
-        if (type === "tf") {
-          h +=
-            '<label>Correct answer</label><div class="types" id="tfs">' +
-            ["True", "False"]
-              .map(function (v) {
-                return (
-                  '<button type="button" data-v="' +
-                  v +
-                  '" class="' +
-                  (tf === v ? "on" : "") +
-                  '">' +
-                  v +
-                  "</button>"
-                );
-              })
-              .join("") +
-            "</div>";
-        }
-        if (type === "short" || type === "long" || type === "custom") {
-          h +=
-            '<label>Model answer (optional)</label><textarea id="model" placeholder="Key points a good answer should include">' +
-            esc(val("model")) +
-            "</textarea>";
-        }
-        $("fields").innerHTML = h;
-      }
-      function val(id) {
-        var e = $(id);
-        return e ? e.value : "";
-      }
-      $("fields").addEventListener("input", function (e) {
-        if (e.target.dataset.o !== undefined)
-          opts[+e.target.dataset.o] = e.target.value;
-        if (e.target.dataset.pa !== undefined)
-          pairs[+e.target.dataset.pa].a = e.target.value;
-        if (e.target.dataset.pb !== undefined)
-          pairs[+e.target.dataset.pb].b = e.target.value;
-        live();
-      });
-      $("fields").addEventListener("change", function (e) {
-        var t = e.target;
-        if (t.id === "multi") {
-          multi = t.checked;
-          if (!multi) correct = correct.slice(0, 1);
-          drawFields();
-          live();
-        }
-        if (t.dataset.c !== undefined) {
-          var i = +t.dataset.c;
-          if (multi || type === "custom") {
-            var k = correct.indexOf(i);
-            k > -1 ? correct.splice(k, 1) : correct.push(i);
-          } else correct = [i];
-          live();
-        }
-      });
-      $("fields").addEventListener("click", function (e) {
-        var t = e.target;
-        if (t.id === "addPair") {
-          pairs.push({ a: "", b: "" });
-          drawFields();
-          live();
-        }
-        if (t.dataset.pr !== undefined) {
-          if (pairs.length <= 2) return toast("Keep at least two pairs");
-          pairs.splice(+t.dataset.pr, 1);
-          drawFields();
-          live();
-        }
-        if (t.id === "addOpt") {
-          opts.push("");
-          drawFields();
-          live();
-        }
-        if (t.dataset.r !== undefined) {
-          if (opts.length <= 2) return toast("Keep at least two options");
-          var i = +t.dataset.r;
-          opts.splice(i, 1);
-          correct = correct
-            .filter(function (c) {
-              return c !== i;
-            })
-            .map(function (c) {
-              return c > i ? c - 1 : c;
-            });
-          drawFields();
-          live();
-        }
-        if (t.dataset.v) {
-          tf = t.dataset.v;
-          drawFields();
-          live();
-        }
-        if (t.id === "insEmpty") {
-          var tb = $("qtext"),
-            a1 = tb.selectionStart,
-            b1 = tb.selectionEnd;
-          tb.value = tb.value.slice(0, a1) + "__________" + tb.value.slice(b1);
-          tb.focus();
-          tb.selectionStart = tb.selectionEnd = a1 + 10;
-          live();
-        }
-        if (t.id === "insBlank") {
-          var ta = $("qtext"),
-            a = ta.selectionStart,
-            b = ta.selectionEnd,
-            sel = ta.value.slice(a, b) || "answer";
-          ta.value =
-            ta.value.slice(0, a) + "[[" + sel + "]]" + ta.value.slice(b);
-          ta.focus();
-          live();
-        }
-      });
+var pairs=[{a:"",b:""},{a:"",b:""}];
+function drawFields(){var h=(type==="custom"?'<label>Heading for this question (optional)</label><input id="qhead" placeholder="e.g. Write an essay on any one of the following" value="'+esc(val("qhead"))+'">':"")+"<label>Question</label>";
+if(type==="blank"){h+='<textarea id="qtext" style="min-height:140px" placeholder="Type the questions with numbers, for example:\n1. The capital of India is ________.\n2. Water boils at ......... degrees.\n3. The sun rises in the [[east]].">'+esc(val("qtext"))+'</textarea><p class="hint">Type your questions with numbers (1. 2. 3.): each numbered line becomes its own question. For a blank, type ________ or ........., or select the missing word and press Insert blank (this also saves the answer for the answer key).</p><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn ghost sm" id="insBlank">Insert blank</button><button type="button" class="btn ghost sm" id="insEmpty">Add empty blank</button></div>'}
+else if(type==="short"){h+='<textarea id="qtext" style="min-height:140px" placeholder="Type the questions with numbers, for example:\n1. What is a noun?\n2. Write two examples of a verb.">'+esc(val("qtext"))+'</textarea><p class="hint">Type your questions with numbers (1. 2. 3.). Each numbered line becomes its own question and gets the paper\u2019s question numbering automatically.</p>'}
+else if(type==="custom"){h+='<textarea id="qtext" style="min-height:120px" placeholder="Type the essay topic, application or any customised question">'+esc(val("qtext"))+'</textarea><p class="hint">Use this for essays, applications, letters or any question of your own. Press Enter for a new line. If you add a heading above, this question gets its own heading in the paper.</p>'}
+else{h+='<textarea id="qtext" placeholder="Type your question here">'+esc(val("qtext"))+"</textarea>"}
+if(type==="mcq"||type==="custom"){var ck=multi||type==="custom";if(type==="custom")h+='<label>Options (optional): add options like a multiple choice question, and tick the correct answer if needed</label>';else h+='<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="multi" style="width:auto"'+(multi?" checked":"")+"> Allow more than one correct answer</label><label>Options (mark the correct one)</label>";
+opts.forEach(function(o,i){h+='<div class="opt"><input type="'+(ck?"checkbox":"radio")+'" name="c" data-c="'+i+'"'+(correct.indexOf(i)>-1?" checked":"")+' aria-label="Correct option '+(i+1)+'"><input data-o="'+i+'" value="'+esc(o)+'" placeholder="Option '+String.fromCharCode(65+i)+'"><button type="button" class="btn ghost sm" data-r="'+i+'" aria-label="Remove option">×</button></div>'});
+h+='<button type="button" class="btn ghost sm" id="addOpt">Add option</button>'}
+if(type==="match"){h+='<label>Pairs (type each item and its match)</label>';
+pairs.forEach(function(p,i){h+='<div class="opt"><input data-pa="'+i+'" value="'+esc(p.a)+'" placeholder="Column A item '+(i+1)+'"><input data-pb="'+i+'" value="'+esc(p.b)+'" placeholder="Its match (Column B)"><button type="button" class="btn ghost sm" data-pr="'+i+'" aria-label="Remove pair">×</button></div>'});
+h+='<button type="button" class="btn ghost sm" id="addPair">Add pair</button><p class="hint">The question above is optional: leave it empty to show only the heading and the two columns. In the paper, Column B is shuffled automatically and the answer key shows the correct matches.</p>'}
+if(type==="tf"){h+='<label>Correct answer</label><div class="types" id="tfs">'+["True","False"].map(function(v){return '<button type="button" data-v="'+v+'" class="'+(tf===v?"on":"")+'">'+v+"</button>"}).join("")+"</div>"}
+if(type==="short"||type==="long"||type==="custom"){h+='<label>Model answer (optional)</label><textarea id="model" placeholder="Key points a good answer should include">'+esc(val("model"))+"</textarea>"}
+$("fields").innerHTML=h}
+function val(id){var e=$(id);return e?e.value:""}
+$("fields").addEventListener("input",function(e){if(e.target.dataset.o!==undefined)opts[+e.target.dataset.o]=e.target.value;if(e.target.dataset.pa!==undefined)pairs[+e.target.dataset.pa].a=e.target.value;if(e.target.dataset.pb!==undefined)pairs[+e.target.dataset.pb].b=e.target.value;live()});
+$("fields").addEventListener("change",function(e){var t=e.target;
+if(t.id==="multi"){multi=t.checked;if(!multi)correct=correct.slice(0,1);drawFields();live()}
+if(t.dataset.c!==undefined){var i=+t.dataset.c;if(multi||type==="custom"){var k=correct.indexOf(i);k>-1?correct.splice(k,1):correct.push(i)}else correct=[i];live()}});
+$("fields").addEventListener("click",function(e){var t=e.target;
+if(t.id==="addPair"){pairs.push({a:"",b:""});drawFields();live()}
+if(t.dataset.pr!==undefined){if(pairs.length<=2)return toast("Keep at least two pairs");pairs.splice(+t.dataset.pr,1);drawFields();live()}
+if(t.id==="addOpt"){opts.push("");drawFields();live()}
+if(t.dataset.r!==undefined){if(opts.length<=2)return toast("Keep at least two options");var i=+t.dataset.r;opts.splice(i,1);correct=correct.filter(function(c){return c!==i}).map(function(c){return c>i?c-1:c});drawFields();live()}
+if(t.dataset.v){tf=t.dataset.v;drawFields();live()}
+if(t.id==="insEmpty"){var tb=$("qtext"),a1=tb.selectionStart,b1=tb.selectionEnd;tb.value=tb.value.slice(0,a1)+"__________"+tb.value.slice(b1);tb.focus();tb.selectionStart=tb.selectionEnd=a1+10;live()}
+if(t.id==="insBlank"){var ta=$("qtext"),a=ta.selectionStart,b=ta.selectionEnd,sel=ta.value.slice(a,b)||"answer";ta.value=ta.value.slice(0,a)+"[["+sel+"]]"+ta.value.slice(b);ta.focus();live()}});
 
-      function qHTML(q, n, key) {
-        var noQ =
-          (q.type === "match" || q.type === "custom") && !(q.text || "").trim();
-        var h =
-          "<div>" +
-          (q.type === "tf"
-            ? '<span class="tfbox" style="float:right;margin-left:12px">' +
-              (key ? '<b class="ans">' + esc(q.tf) + "</b>" : "") +
-              "</span>"
-            : "") +
-          (n ? numH(n) + " " : "");
-        if (q.type === "blank") {
-          h += tx(
-            q,
-            esc(q.text).replace(BLRE, function (m, a) {
-              return a !== undefined && key
-                ? '<span class="ans">' + a + "</span>"
-                : '<span class="blank"></span>';
-            }),
-          );
-        } else
-          h += tx(
-            q,
-            esc(q.text || "Your question appears here…").replace(/\n/g, "<br>"),
-          );
-        h += "</div>";
-        if (noQ) h = "";
-        if (hasOpts(q)) {
-          var cl = optCols(q);
-          h +=
-            '<div style="display:grid;grid-template-columns:repeat(' +
-            cl +
-            ',minmax(0,1fr));gap:0 18px;margin-top:0;line-height:1.3">' +
-            q.opts
-              .map(function (o, i) {
-                var c = key && q.correct.indexOf(i) > -1;
-                return (
-                  "<div" +
-                  (c ? ' class="ans"' : "") +
-                  ">" +
-                  optH(i) +
-                  " " +
-                  tx(q, esc(o || "…")) +
-                  "</div>"
-                );
-              })
-              .join("") +
-            "</div>";
-        }
+function qHTML(q,n,key){var noQ=(q.type==="match"||q.type==="custom")&&!(q.text||"").trim();var h="<div>"+(q.type==="tf"?'<span class="tfbox" style="float:right;margin-left:12px">'+(key?'<b class="ans">'+esc(q.tf)+"</b>":"")+"</span>":"")+(n?numH(n)+" ":"");
+if(q.type==="blank"){h+=tx(q,esc(q.text).replace(BLRE,function(m,a){return a!==undefined&&key?'<span class="ans">'+a+"</span>":'<span class="blank"></span>'}))}
+else h+=tx(q,esc(q.text||"Your question appears here…").replace(/\n/g,"<br>"));
+h+="</div>";if(noQ)h="";
+if(hasOpts(q)){var cl=optCols(q);h+='<div style="display:grid;grid-template-columns:repeat('+cl+',minmax(0,1fr));gap:0 18px;margin-top:0;line-height:1.3">'+q.opts.map(function(o,i){var c=key&&q.correct.indexOf(i)>-1;return"<div"+(c?' class="ans"':"")+">"+optH(i)+" "+tx(q,esc(o||"…"))+"</div>"}).join("")+"</div>"}
 
-        if (q.type === "match") {
-          var mo = mOrd(q);
-          h +=
-            '<table style="width:100%;border-collapse:collapse;margin:4px 0"><tr><th style="text-align:left;width:50%">Column A</th><th style="text-align:left">Column B</th></tr>' +
-            q.pairs
-              .map(function (p, i) {
-                return (
-                  "<tr><td>" +
-                  (i + 1) +
-                  ". " +
-                  tx(q, esc(p.a || "…")) +
-                  "</td><td>" +
-                  String.fromCharCode(97 + i) +
-                  ". " +
-                  tx(q, esc(q.pairs[mo[i]].b || "…")) +
-                  "</td></tr>"
-                );
-              })
-              .join("") +
-            "</table>" +
-            (key ? '<div class="ans">Answers: ' + mKey(q) + "</div>" : "");
-        }
-        if (
-          key &&
-          (q.type === "short" || q.type === "long" || q.type === "custom") &&
-          q.model
-        )
-          h += '<div class="ans">Answer: ' + tx(q, esc(q.model)) + "</div>";
-        return h;
-      }
-      function draft() {
-        return {
-          type: type,
-          text: val("qtext"),
-          subject: $("subject").value.trim(),
-          klass: $("klass").value.trim(),
-          marks: $("marks").value,
-          opts: opts.slice(),
-          correct: correct.slice(),
-          tf: tf,
-          model: val("model"),
-          lang: lang,
-          head: val("qhead").trim(),
-          pairs: pairs.map(function (p) {
-            return { a: p.a, b: p.b };
-          }),
-        };
-      }
-      function live() {
-        var q = draft();
-        if (q.type === "match") {
-          var pp = parsePairs(q.text);
-          if (pp) q = Object.assign({}, q, { pairs: pp.pairs, text: pp.text });
-        }
-        var ms = multiQs(q);
-        $("live").innerHTML =
-          '<span class="tag">' +
-          TYPES[type] +
-          "</span>" +
-          (q.subject ? '<span class="tag">' + esc(q.subject) + "</span>" : "") +
-          (ms
-            ? ms
-                .map(function (x, i) {
-                  return qHTML(x, i + 1, false);
-                })
-                .join("")
-            : qHTML(q, "", false));
-      }
-      ["subject", "klass", "marks"].forEach(function (i) {
-        $(i).addEventListener("input", live);
-      });
-      $("fields").addEventListener("input", function () {
-        live();
-        $("err").textContent = "";
-      });
+if(q.type==="match"){var mo=mOrd(q);h+='<table style="width:100%;border-collapse:collapse;margin:4px 0"><tr><th style="text-align:left;width:50%">Column A</th><th style="text-align:left">Column B</th></tr>'+q.pairs.map(function(p,i){return"<tr><td>"+(i+1)+". "+tx(q,esc(p.a||"…"))+"</td><td>"+String.fromCharCode(97+i)+". "+tx(q,esc(q.pairs[mo[i]].b||"…"))+"</td></tr>"}).join("")+"</table>"+(key?'<div class="ans">Answers: '+mKey(q)+"</div>":"")}
+if(key&&(q.type==="short"||q.type==="long"||q.type==="custom")&&q.model)h+='<div class="ans">Answer: '+tx(q,esc(q.model))+"</div>";
+return h}
+function draft(){return{type:type,text:val("qtext"),subject:$("subject").value.trim(),klass:$("klass").value.trim(),marks:$("marks").value,opts:opts.slice(),correct:correct.slice(),tf:tf,model:val("model"),lang:lang,head:val("qhead").trim(),pairs:pairs.map(function(p){return{a:p.a,b:p.b}})}}
+function live(){var q=draft();$("live").innerHTML='<span class="tag">'+TYPES[type]+"</span>"+(q.subject?'<span class="tag">'+esc(q.subject)+"</span>":"")+((type==="short"||type==="blank")&&editing===null&&parseQs(q.text).length>1?parseQs(q.text).map(function(t,i){return qHTML(Object.assign({},q,{text:t}),i+1,false)}).join(""):qHTML(q,"",false))}
+["subject","klass","marks"].forEach(function(i){$(i).addEventListener("input",live)});
+$("fields").addEventListener("input",function(){live();$("err").textContent=""});
 
-      var BLRE = /\[\[(.+?)\]\]|\[\s*(?:_{2,}|\.{4,})\s*\]|_{2,}|\.{4,}/g;
-      function hasBlank(t) {
-        return /\[\[.+?\]\]|_{2,}|\.{4,}/.test(t);
-      }
-      var NUMRE =
-        /^\s*(?:Q\.?\s*)?(?:\(?\d{1,3}\s*[.):\-]|\([A-Za-z\u0900-\u097F]\)|\((?:i{1,3}|iv|v|vi{0,3}|ix|x)\)|[A-Za-z][.)](?=\s)|\u00bc[^\u00bd]{1,3}\u00bd)\s*/;
-      function parseQs(t) {
-        t = String(t || "");
-        var L = t.split(/\r?\n/);
-        if (
-          !L.some(function (l) {
-            return NUMRE.test(l);
-          })
-        )
-          return [t];
-        var o = [];
-        L.forEach(function (l) {
-          if (!l.trim()) return;
-          var m = l.match(NUMRE);
-          if (m) o.push(l.slice(m[0].length).trim());
-          else if (o.length) o[o.length - 1] += "\n" + l.trim();
-          else o.push(l.trim());
-        });
-        return o.filter(function (x) {
-          return x.trim();
-        });
-      }
-      var QSTART = /^\s*(?:Q\.?\s*)?\(?\d{1,3}\s*[.):\-]\s*/;
-      var OPTLINE =
-        /^\s*(?:\(\s*[A-Za-z]\s*\)|[A-Za-z][.)]|\((?:i{1,3}|iv|v)\)|\([\u0900-\u097F]\)|\u00bc[^\u00bd]{1,3}\u00bd)\s*/;
-      function parseMcqs(t) {
-        var o = [],
-          c = null;
-        String(t || "")
-          .split(/\r?\n/)
-          .forEach(function (l) {
-            if (!l.trim()) return;
-            if (QSTART.test(l)) {
-              c = { text: l.replace(QSTART, "").trim(), opts: [], correct: [] };
-              o.push(c);
-              return;
-            }
-            if (!c) return;
-            var m = l.match(OPTLINE);
-            if (m) {
-              var x = l.slice(m[0].length).trim(),
-                st = /\s*(\*|\u2713|\u2714)\s*$/.exec(x);
-              if (st) x = x.slice(0, st.index).trim();
-              c.opts.push(x);
-              if (st) c.correct.push(c.opts.length - 1);
-              return;
-            }
-            var a = l.match(
-              /^\s*(?:ans(?:wer)?|\u0909\u0924\u094d\u0924\u0930)\s*[:\-.]?\s*\(?\s*([A-Za-z])\s*\)?\s*$/i,
-            );
-            if (a) {
-              c.correct = [a[1].toLowerCase().charCodeAt(0) - 97];
-              return;
-            }
-            if (c.opts.length) c.opts[c.opts.length - 1] += " " + l.trim();
-            else c.text += "\n" + l.trim();
-          });
-        return o;
-      }
-      function mcqMulti(t) {
-        var n = 0,
-          o = 0;
-        String(t || "")
-          .split(/\r?\n/)
-          .forEach(function (l) {
-            if (QSTART.test(l)) n++;
-            else if (OPTLINE.test(l)) o++;
-          });
-        return n >= 2 || (n >= 1 && o >= 2);
-      }
-      function parseTfs(t, def) {
-        return parseQs(t).map(function (x) {
-          var m = /\s*[\[(]\s*(T|F|True|False)\s*[\])]\s*$/i.exec(x),
-            a = def;
-          if (m) {
-            a = /^t/i.test(m[1]) ? "True" : "False";
-            x = x.slice(0, m.index).trim();
-          }
-          return { text: x, tf: a };
-        });
-      }
-      var PSEP = /\s*(?:=|\u2192|->|\|)\s*|\s+-\s+/;
-      function parsePairs(t) {
-        var rest = [],
-          pr = [];
-        String(t || "")
-          .split(/\r?\n/)
-          .forEach(function (l) {
-            if (!l.trim()) return;
-            var m = l.replace(NUMRE, "").split(PSEP);
-            if (m.length === 2 && m[0].trim() && m[1].trim())
-              pr.push({ a: m[0].trim(), b: m[1].trim() });
-            else rest.push(l.trim());
-          });
-        return pr.length >= 2 ? { pairs: pr, text: rest.join("\n") } : null;
-      }
-      function multiQs(q) {
-        if (editing !== null) return null;
-        if (q.type === "short" || q.type === "blank") {
-          var a = parseQs(q.text);
-          return a.length > 1
-            ? a.map(function (t) {
-                return Object.assign({}, q, { text: t });
-              })
-            : null;
-        }
-        if (q.type === "mcq" && mcqMulti(q.text))
-          return parseMcqs(q.text).map(function (x) {
-            return Object.assign({}, q, x);
-          });
-        if (q.type === "tf") {
-          var b = parseTfs(q.text, q.tf);
-          return b.length > 1
-            ? b.map(function (x) {
-                return Object.assign({}, q, x);
-              })
-            : null;
-        }
-        if (
-          q.type === "custom" &&
-          !(q.opts || []).some(function (o) {
-            return o.trim();
-          })
-        ) {
-          var c = parseQs(q.text);
-          return c.length > 1
-            ? c.map(function (t) {
-                return Object.assign({}, q, { text: t, head: "" });
-              })
-            : null;
-        }
-        return null;
-      }
-      function hasOpts(q) {
-        return (
-          q.type === "mcq" ||
-          (q.type === "custom" &&
-            q.opts &&
-            q.opts.some(function (o) {
-              return o && o.trim();
-            }))
-        );
-      }
-      function shuf(n) {
-        var o,
-          t = 0;
-        do {
-          o = [];
-          for (var i = 0; i < n; i++) o.push(i);
-          for (var i = n - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1)),
-              x = o[i];
-            o[i] = o[j];
-            o[j] = x;
-          }
-          t++;
-        } while (
-          t < 20 &&
-          o.every(function (v, i) {
-            return v === i;
-          })
-        );
-        return o;
-      }
-      function mOrd(q) {
-        var n = q.pairs.length;
-        if (q.order && q.order.length === n) return q.order;
-        var o = [];
-        for (var i = 0; i < n; i++) o.push((i + 1) % n);
-        return o;
-      }
-      function mKey(q) {
-        var o = mOrd(q);
-        return q.pairs
-          .map(function (p, i) {
-            return i + 1 + " - " + String.fromCharCode(97 + o.indexOf(i));
-          })
-          .join(",  ");
-      }
-      function fail(m) {
-        toast(m);
-        $("err").textContent = m;
-      }
-      $("save").onclick = function () {
-        var q = draft();
-        if (
-          type !== "match" &&
-          !(type === "custom" && q.head) &&
-          !q.text.trim()
-        )
-          return fail("Type the question first");
-        if (type === "blank" && !hasBlank(q.text))
-          return fail(
-            "Add a blank: type ________ or ......... where it should be, or select the missing word and press Insert blank.",
-          );
-        if (type === "mcq") {
-          var f = q.opts.filter(function (o) {
-            return o.trim();
-          });
-          if (f.length < 2) return fail("Add at least two options");
-          if (!q.correct.length) return fail("Mark the correct option");
-          var keep = [];
-          q.opts.forEach(function (o, i) {
-            if (o.trim()) keep.push(i);
-          });
-          q.correct = q.correct
-            .filter(function (c) {
-              return keep.indexOf(c) > -1;
-            })
-            .map(function (c) {
-              return keep.indexOf(c);
-            });
-          q.opts = f;
-          if (!q.correct.length)
-            return fail("Mark a correct option that has text");
-        }
-        if (type === "custom") {
-          var fo = q.opts.filter(function (o) {
-            return o.trim();
-          });
-          if (fo.length === 1)
-            return fail(
-              "Add at least two options, or leave all the options empty",
-            );
-          var kp = [];
-          q.opts.forEach(function (o, i) {
-            if (o.trim()) kp.push(i);
-          });
-          q.correct = q.correct
-            .filter(function (c) {
-              return kp.indexOf(c) > -1;
-            })
-            .map(function (c) {
-              return kp.indexOf(c);
-            });
-          q.opts = fo;
-        }
-        if (editing === null) {
-          var ms = null;
-          if (
-            type === "blank" &&
-            parseQs(q.text).some(function (t) {
-              return !hasBlank(t);
-            })
-          )
-            return fail(
-              "Each numbered question needs a blank: type ________ or ......... or use Insert blank.",
-            );
-          if (type === "mcq" && mcqMulti(q.text)) {
-            var mq = parseMcqs(q.text),
-              bad = -1;
-            mq.forEach(function (x, i) {
-              if (bad < 0 && (x.opts.length < 2 || !x.correct.length)) bad = i;
-            });
-            if (bad > -1)
-              return fail(
-                "Question " +
-                  (bad + 1) +
-                  ": add at least two options (a), (b)... and mark the correct one with * at the end, or a line like Ans: b",
-              );
-            ms = mq;
-          } else if (type === "tf") {
-            var tp = parseTfs(q.text, tf);
-            if (tp.length > 1) ms = tp;
-            else {
-              q.text = tp[0].text;
-              q.tf = tp[0].tf;
-            }
-          } else if (
-            type === "custom" &&
-            !q.opts.some(function (o) {
-              return o.trim();
-            })
-          ) {
-            var cp = parseQs(q.text);
-            if (cp.length > 1)
-              ms = cp.map(function (t) {
-                return { text: t, head: "", opts: [], correct: [] };
-              });
-            else q.text = cp[0] || q.text;
-          } else if (type === "short" || type === "blank") {
-            var ps = parseQs(q.text);
-            if (ps.length > 1)
-              ms = ps.map(function (t) {
-                return { text: t };
-              });
-            else q.text = ps[0] || q.text;
-          }
-          if (ms) {
-            ms.forEach(function (x, i) {
-              bank.push(
-                Object.assign({}, q, x, { model: "", id: Date.now() + i }),
-              );
-            });
-            persist();
-            resetForm(true);
-            renderBank();
-            $("err").textContent = "";
-            return toast(ms.length + " questions saved");
-          }
-        }
-        if (type === "match") {
-          var pq = parsePairs(q.text);
-          if (pq) {
-            q.pairs = pq.pairs;
-            q.text = pq.text;
-          }
-          q.pairs = q.pairs.filter(function (p) {
-            return p.a.trim() && p.b.trim();
-          });
-          if (q.pairs.length < 2)
-            return fail("Add at least two complete pairs");
-          q.order = shuf(q.pairs.length);
-        }
-        if (editing !== null) {
-          q.id = bank[editing].id;
-          bank[editing] = q;
-          editing = null;
-          toast("Question updated");
-        } else {
-          q.id = Date.now();
-          bank.push(q);
-          toast("Question saved");
-        }
-        persist();
-        resetForm(true);
-        renderBank();
-        $("err").textContent = "";
-      };
-      function resetForm(keepMeta) {
-        if (!keepMeta) {
-          $("subject").value = "";
-          $("klass").value = "";
-        }
-        $("marks").value = 1;
-        opts = ["", ""];
-        correct = type === "custom" ? [] : [0];
-        multi = false;
-        tf = "True";
-        pairs = [
-          { a: "", b: "" },
-          { a: "", b: "" },
-        ];
-        editing = null;
-        $("err").textContent = "";
-        if ($("qtext")) $("qtext").value = "";
-        if ($("qhead")) $("qhead").value = "";
-        if ($("model")) $("model").value = "";
-        $("save").textContent = "Save question";
-        drawFields();
-        live();
-      }
-      $("clear").onclick = function () {
-        resetForm(false);
-      };
+var BLRE=/\[\[(.+?)\]\]|\[\s*(?:_{2,}|\.{4,})\s*\]|_{2,}|\.{4,}/g;
+function hasBlank(t){return/\[\[.+?\]\]|_{2,}|\.{4,}/.test(t)}
+var NUMRE=/^\s*(?:Q\.?\s*)?(?:\(?\d{1,3}\s*[.):\-]|\([A-Za-z\u0900-\u097F]\)|\((?:i{1,3}|iv|v|vi{0,3}|ix|x)\)|[A-Za-z][.)](?=\s)|\u00bc[^\u00bd]{1,3}\u00bd)\s*/;
+function parseQs(t){t=String(t||"");var L=t.split(/\r?\n/);if(!L.some(function(l){return NUMRE.test(l)}))return[t];var o=[];L.forEach(function(l){if(!l.trim())return;var m=l.match(NUMRE);if(m)o.push(l.slice(m[0].length).trim());else if(o.length)o[o.length-1]+="\n"+l.trim();else o.push(l.trim())});return o.filter(function(x){return x.trim()})}
+function hasOpts(q){return q.type==="mcq"||(q.type==="custom"&&q.opts&&q.opts.some(function(o){return o&&o.trim()}))}
+function shuf(n){var o,t=0;do{o=[];for(var i=0;i<n;i++)o.push(i);for(var i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x}t++}while(t<20&&o.every(function(v,i){return v===i}));return o}
+function mOrd(q){var n=q.pairs.length;if(q.order&&q.order.length===n)return q.order;var o=[];for(var i=0;i<n;i++)o.push((i+1)%n);return o}
+function mKey(q){var o=mOrd(q);return q.pairs.map(function(p,i){return(i+1)+" - "+String.fromCharCode(97+o.indexOf(i))}).join(",  ")}
+function fail(m){toast(m);$("err").textContent=m}
+$("save").onclick=function(){var q=draft();
+if(type!=="match"&&!(type==="custom"&&q.head)&&!q.text.trim())return fail("Type the question first");
+if(type==="blank"&&!hasBlank(q.text))return fail("Add a blank: type ________ or ......... where it should be, or select the missing word and press Insert blank.");
+if(type==="mcq"){var f=q.opts.filter(function(o){return o.trim()});if(f.length<2)return fail("Add at least two options");
+if(!q.correct.length)return fail("Mark the correct option");
+var keep=[];q.opts.forEach(function(o,i){if(o.trim())keep.push(i)});
+q.correct=q.correct.filter(function(c){return keep.indexOf(c)>-1}).map(function(c){return keep.indexOf(c)});q.opts=f;
+if(!q.correct.length)return fail("Mark a correct option that has text")}
+if(type==="custom"){var fo=q.opts.filter(function(o){return o.trim()});if(fo.length===1)return fail("Add at least two options, or leave all the options empty");var kp=[];q.opts.forEach(function(o,i){if(o.trim())kp.push(i)});q.correct=q.correct.filter(function(c){return kp.indexOf(c)>-1}).map(function(c){return kp.indexOf(c)});q.opts=fo}
+if((type==="short"||type==="blank")&&editing===null){var ps=parseQs(q.text);if(type==="blank"&&ps.some(function(t){return!hasBlank(t)}))return fail("Each numbered question needs a blank: type ________ or ......... or use Insert blank.");if(ps.length>1){ps.forEach(function(t,i){bank.push(Object.assign({},q,{text:t,model:"",id:Date.now()+i}))});persist();resetForm(true);renderBank();$("err").textContent="";return toast(ps.length+" questions saved")}q.text=ps[0]||q.text}
+if(type==="match"){q.pairs=q.pairs.filter(function(p){return p.a.trim()&&p.b.trim()});if(q.pairs.length<2)return fail("Add at least two complete pairs");q.order=shuf(q.pairs.length)}
+if(editing!==null){q.id=bank[editing].id;bank[editing]=q;editing=null;toast("Question updated")}else{q.id=Date.now();bank.push(q);toast("Question saved")}
+persist();resetForm(true);renderBank();$("err").textContent=""};
+function resetForm(keepMeta){if(!keepMeta){$("subject").value="";$("klass").value=""}$("marks").value=1;opts=["",""];correct=type==="custom"?[]:[0];multi=false;tf="True";pairs=[{a:"",b:""},{a:"",b:""}];editing=null;$("err").textContent="";if($("qtext"))$("qtext").value="";if($("qhead"))$("qhead").value="";if($("model"))$("model").value="";$("save").textContent="Save question";drawFields();live()}
+$("clear").onclick=function(){resetForm(false)};
 
-      function renderBank() {
-        $("count").textContent = bank.length;
-        $("bank").innerHTML = bank.length
-          ? bank
-              .map(function (q, i) {
-                return (
-                  '<div class="q"><span class="tag">' +
-                  TYPES[q.type] +
-                  "</span>" +
-                  (q.subject
-                    ? '<span class="tag">' + esc(q.subject) + "</span>"
-                    : "") +
-                  (q.klass
-                    ? '<span class="tag">Class ' + esc(q.klass) + "</span>"
-                    : "") +
-                  qHTML(q, i + 1, true) +
-                  '<div style="margin-top:8px"><button class="btn ghost sm" data-e="' +
-                  i +
-                  '">Edit</button> <button class="btn ghost sm" data-d="' +
-                  i +
-                  '">Delete</button></div></div>'
-                );
-              })
-              .join("")
-          : '<div class="empty">No questions yet. Fill in the form to add your first one.</div>';
-        $("subjects").innerHTML = uniq("subject")
-          .map(function (s) {
-            return '<option value="' + esc(s) + '">';
-          })
-          .join("");
-      }
-      $("bank").addEventListener("click", function (e) {
-        var t = e.target;
-        if (t.dataset.d !== undefined) {
-          bank.splice(+t.dataset.d, 1);
-          persist();
-          renderBank();
-          toast("Question deleted");
-        }
-        if (t.dataset.e !== undefined) {
-          var i = +t.dataset.e,
-            q = bank[i];
-          editing = i;
-          type = q.type;
-          lang = q.lang || "en";
-          drawLangs();
-          opts = q.opts && q.opts.length ? q.opts.slice() : ["", ""];
-          pairs =
-            q.pairs && q.pairs.length
-              ? q.pairs.map(function (p) {
-                  return { a: p.a, b: p.b };
-                })
-              : [
-                  { a: "", b: "" },
-                  { a: "", b: "" },
-                ];
-          correct = (q.correct || [0]).slice();
-          multi = correct.length > 1;
-          tf = q.tf || "True";
-          drawTypes();
-          $("subject").value = q.subject;
-          $("klass").value = q.klass;
-          $("marks").value = q.marks;
-          drawFields();
-          $("qtext").value = q.text;
-          if ($("qhead")) $("qhead").value = q.head || "";
-          if ($("model")) $("model").value = q.model || "";
-          $("save").textContent = "Update question";
-          live();
-          window.scrollTo(0, 0);
-        }
-      });
-      function uniq(k) {
-        var s = [];
-        bank.forEach(function (q) {
-          if (q[k] && s.indexOf(q[k]) < 0) s.push(q[k]);
-        });
-        return s.sort();
-      }
+function renderBank(){$("count").textContent=bank.length;
+$("bank").innerHTML=bank.length?bank.map(function(q,i){return'<div class="q"><span class="tag">'+TYPES[q.type]+"</span>"+(q.subject?'<span class="tag">'+esc(q.subject)+"</span>":"")+(q.klass?'<span class="tag">Class '+esc(q.klass)+"</span>":"")+qHTML(q,i+1,true)+'<div style="margin-top:8px"><button class="btn ghost sm" data-e="'+i+'">Edit</button> <button class="btn ghost sm" data-d="'+i+'">Delete</button></div></div>'}).join(""):'<div class="empty">No questions yet. Fill in the form to add your first one.</div>';
+$("subjects").innerHTML=uniq("subject").map(function(s){return'<option value="'+esc(s)+'">'}).join("")}
+$("bank").addEventListener("click",function(e){var t=e.target;
+if(t.dataset.d!==undefined){bank.splice(+t.dataset.d,1);persist();renderBank();toast("Question deleted")}
+if(t.dataset.e!==undefined){var i=+t.dataset.e,q=bank[i];editing=i;type=q.type;lang=q.lang||"en";drawLangs();opts=q.opts&&q.opts.length?q.opts.slice():["",""];pairs=q.pairs&&q.pairs.length?q.pairs.map(function(p){return{a:p.a,b:p.b}}):[{a:"",b:""},{a:"",b:""}];correct=(q.correct||[0]).slice();multi=correct.length>1;tf=q.tf||"True";
+drawTypes();$("subject").value=q.subject;$("klass").value=q.klass;$("marks").value=q.marks;drawFields();$("qtext").value=q.text;if($("qhead"))$("qhead").value=q.head||"";if($("model"))$("model").value=q.model||"";$("save").textContent="Update question";live();window.scrollTo(0,0)}});
+function uniq(k){var s=[];bank.forEach(function(q){if(q[k]&&s.indexOf(q[k])<0)s.push(q[k])});return s.sort()}
 
-      function fill(id, list, all) {
-        var cur = $(id).value;
-        $(id).innerHTML =
-          '<option value="">' +
-          all +
-          "</option>" +
-          list
-            .map(function (s) {
-              return "<option>" + esc(s) + "</option>";
-            })
-            .join("");
-        $(id).value = list.indexOf(cur) > -1 ? cur : "";
-      }
-      var ROM = [
-        "i",
-        "ii",
-        "iii",
-        "iv",
-        "v",
-        "vi",
-        "vii",
-        "viii",
-        "ix",
-        "x",
-        "xi",
-        "xii",
-      ];
-      function pv(id, d) {
-        var e = $(id);
-        return e && e.value ? e.value : d;
-      }
-      var VK = [
-          "d",
-          "[k",
-          "x",
-          "?k",
-          "³",
-          "p",
-          "N",
-          "t",
-          ">",
-          "¥",
-          "V",
-          "B",
-          "M",
-          "<",
-          ".k",
-          "r",
-          "Fk",
-          "n",
-          "/k",
-          "u",
-          "i",
-          "Q",
-          "c",
-          "Hk",
-          "e",
-          ";",
-          "j",
-          "y",
-          "o",
-          "'k",
-          '"k',
-          "l",
-          "g",
-        ],
-        VU = [
-          "क",
-          "ख",
-          "ग",
-          "घ",
-          "ङ",
-          "च",
-          "छ",
-          "ज",
-          "झ",
-          "ञ",
-          "ट",
-          "ठ",
-          "ड",
-          "ढ",
-          "ण",
-          "त",
-          "थ",
-          "द",
-          "ध",
-          "न",
-          "प",
-          "फ",
-          "ब",
-          "भ",
-          "म",
-          "य",
-          "र",
-          "ल",
-          "व",
-          "श",
-          "ष",
-          "स",
-          "ह",
-        ];
-      function numH(n) {
-        var m = pv("pNum", "alpha"),
-          t = numL(n);
-        return m === "kdv"
-          ? '<span style="font-family:' +
-              KDF.replace(/"/g, "&quot;") +
-              ';font-size:1.25em">' +
-              t +
-              "</span>"
-          : m === "univ"
-            ? '<span style="font-family:' +
-              UNF.replace(/"/g, "&quot;") +
-              '">' +
-              t +
-              "</span>"
-            : t;
-      }
-      function numF() {
-        var m = pv("pNum", "alpha");
-        return m === "kdv" ? "Kruti Dev 010" : m === "univ" ? "Mangal" : "";
-      }
-      function numL(n) {
-        var m = pv("pNum", "alpha");
-        if (m === "kdv" || m === "univ") {
-          var a = (m === "kdv" ? VK : VU)[n - 1];
-          return a
-            ? m === "kdv"
-              ? "¼" + a + "½"
-              : "(" + a + ")"
-            : "(" + n + ")";
-        }
-        return m === "alpha"
-          ? "(" + (n <= 26 ? String.fromCharCode(96 + n) : n) + ")"
-          : m === "q"
-            ? "Q" + n + "."
-            : m === "paren"
-              ? "(" + n + ")"
-              : n + ".";
-      }
-      var KD1 = ["d", "[k", "x", "?k", "³", "p"],
-        KD2 = ["v", "c", "l", "n"];
-      function isKdOpt() {
-        var m = pv("pOpt", "roman");
-        return m === "kd1" || m === "kd2";
-      }
-      function optH(i) {
-        var t = optL(i);
-        return isKdOpt()
-          ? '<span style="font-family:' +
-              KDF.replace(/"/g, "&quot;") +
-              ';font-size:1.25em">' +
-              t +
-              "</span>"
-          : t;
-      }
-      function optL(i) {
-        var m = pv("pOpt", "roman");
-        if (m === "kd1" || m === "kd2") {
-          var a = (m === "kd1" ? KD1 : KD2)[i];
-          return a ? "¼" + a + "½" : "(" + (i + 1) + ")";
-        }
-        return m === "roman"
-          ? "(" + (ROM[i] || i + 1) + ")"
-          : m === "alpha"
-            ? "(" + String.fromCharCode(97 + i) + ")"
-            : String.fromCharCode(65 + i) + ".";
-      }
-      function optCols(q) {
-        var n = q.opts.length;
-        if (pv("pLay", "row") === "list") return 1;
-        var L = 0;
-        q.opts.forEach(function (o) {
-          L = Math.max(L, o.length);
-        });
-        return L > 30
-          ? 1
-          : L > 16
-            ? Math.min(2, n)
-            : Math.min(n, n > 4 ? 3 : 4);
-      }
-      function det() {
-        var o = [];
-        if ($("pName").checked) o.push("Name");
-        if ($("pRoll").checked) o.push("Roll no");
-        return o;
-      }
-      function detHTML() {
-        var d = det();
-        return d.length
-          ? '<div style="text-align:center;margin-bottom:14px"><span class="pbox" style="font-size:1rem">' +
-              d
-                .map(function (x) {
-                  return esc(x) + ": ____________";
-                })
-                .join(" &nbsp;&nbsp;&nbsp; ") +
-              "</span></div>"
-          : "";
-      }
-      function hsz() {
-        var n = parseFloat($("pHS").value);
-        return n >= 8 && n <= 40 ? n : 14;
-      }
-      function hnL(g, i) {
-        var m = pv("pHN", "none"),
-          R = ["I", "II", "III", "IV", "V"],
-          A = String.fromCharCode(65 + i);
-        var n =
-          m === "num"
-            ? i + 1 + "."
-            : m === "q"
-              ? "Q" + (i + 1) + "."
-              : m === "alpha"
-                ? A + "."
-                : m === "roman"
-                  ? R[i] + "."
-                  : m === "sec"
-                    ? "Section " + A + " \u2013"
-                    : "";
-        return n ? n + " " + g : g;
-      }
-      function invHTML() {
-        return $("pInv").checked
-          ? '<div style="text-align:right;margin-top:40px">Invigilator’s Sign: ____________________</div>'
-          : "";
-      }
-      function detW() {
-        var d = det(),
-          n = d.length;
-        if (!n) return "";
-        var m = n > 2 ? 600 : n > 1 ? 1800 : 3000;
-        return wp(
-          wr(
-            d
-              .map(function (x) {
-                return x + ": ___________";
-              })
-              .join("     "),
-          ),
-          { box: 1, jc: "center", ind: m, indR: m, after: 240 },
-        );
-      }
-      var SEC = ["mcq", "blank", "tf", "short", "match", "custom"],
-        DEF = {
-          mcq: "Tick (✓) the correct options :-",
-          blank: "Fill in the Blanks",
-          tf: "Write ‘T’ for True or ‘F’ for False :-",
-          short: "Answer the following question",
-          match: "Match the following :-",
-          custom: "Write the following :-",
-        };
-      function secT(t) {
-        var e = $("sec_" + t);
-        return e && e.value.trim() ? e.value.trim() : DEF[t];
-      }
-      function groups(list) {
-        if (!$("pSec").checked) return [{ t: "", items: list }];
-        var o = [];
-        SEC.forEach(function (t) {
-          var it = list.filter(function (q) {
-            return q.type === t;
-          });
-          if (!it.length) return;
-          if (t === "custom") {
-            var gen = it.filter(function (q) {
-              return !q.head;
-            });
-            if (gen.length) o.push({ t: secT(t), items: gen });
-            it.filter(function (q) {
-              return q.head;
-            }).forEach(function (q) {
-              o.push({ t: q.head, items: [q] });
-            });
-            return;
-          }
-          o.push({ t: secT(t), items: it });
-        });
-        return o;
-      }
-      var INDIC = [
-        "Mangal",
-        "Nirmala UI",
-        "Kokila",
-        "Aparajita",
-        "Noto Sans Devanagari",
-        "Vrinda",
-        "Latha",
-        "Gautami",
-        "Shruti",
-        "Raavi",
-        "Kartika",
-      ];
-      function fnt() {
-        var v =
-          $("pFontSel").value === "__c"
-            ? $("pFont").value
-            : $("pFontSel").value;
-        return (v || "").replace(/["'<>&;]/g, "").trim() || "Times New Roman";
-      }
-      function fsz() {
-        var n = parseFloat($("pFS").value);
-        return n >= 6 && n <= 40 ? n : 12;
-      }
-      function addr() {
-        return $("pAddr").value.trim();
-      }
-      function cls(c) {
-        return $("pClass").value.trim() || c || "__________";
-      }
-      function sub(s) {
-        return $("pSub").value.trim() || s || "__________";
-      }
-      function full(t) {
-        return $("pFull").value.trim() || t;
-      }
-      function saveHdr() {
-        try {
-          localStorage.setItem(
-            "qstudio.hdr",
-            JSON.stringify({
-              a: $("pAddr").value,
-              c: $("pClass").value,
-              f: $("pFull").value,
-              s: $("pSub").value,
-              n: $("pNum").value,
-              o: $("pOpt").value,
-              l: $("pLay").value,
-              nm: $("pName").checked,
-              rl: $("pRoll").checked,
-              inv: $("pInv").checked,
-              hn: $("pHN").value,
-              hs: $("pHS").value,
-              fo: $("pFontSel").value,
-              fc: $("pFont").value,
-              fz: $("pFS").value,
-              sc: $("pSec").checked,
-              st: SEC.map(function (t) {
-                return $("sec_" + t).value;
-              }),
-            }),
-          );
-        } catch (e) {}
-      }
-      function loadHdr() {
-        try {
-          var d = JSON.parse(localStorage.getItem("qstudio.hdr") || "null");
-          if (d) {
-            $("pAddr").value = d.a || "";
-            $("pClass").value = d.c || "";
-            $("pFull").value = d.f || "";
-            $("pSub").value = d.s || "";
-            if (d.n) $("pNum").value = d.n;
-            if (d.o) $("pOpt").value = d.o;
-            if (d.l) $("pLay").value = d.l;
-            $("pName").checked = !!d.nm;
-            $("pRoll").checked = !!d.rl;
-            $("pInv").checked = !!d.inv;
-            if (d.hn) $("pHN").value = d.hn;
-            if (d.hs) $("pHS").value = d.hs;
-            if (d.fo) $("pFontSel").value = d.fo;
-            $("pFont").value = d.fc || "";
-            if (d.fz) $("pFS").value = d.fz;
-            $("pSec").checked = d.sc !== false;
-            SEC.forEach(function (t, i) {
-              $("sec_" + t).value = (d.st && d.st[i]) || "";
-            });
-          }
-        } catch (e) {}
-      }
-      function renderPaper() {
-        saveHdr();
-        renderBank();
-        fill("fSubj", uniq("subject"), "All subjects");
-        fill("fClass", uniq("klass"), "All classes");
-        var s = $("fSubj").value,
-          c = $("fClass").value,
-          key = $("showKey").checked;
-        var list = bank.filter(function (q) {
-          return (!s || q.subject === s) && (!c || q.klass === c);
-        });
-        var total = list.reduce(function (a, q) {
-          return a + (parseFloat(q.marks) || 0);
-        }, 0);
-        var h =
-          '<h2 class="ph">' +
-          esc(school) +
-          "</h2>" +
-          (addr() ? '<div class="pa">' + esc(addr()) + "</div>" : "") +
-          '<div style="text-align:center;margin:6px 0"><span class="pbox">' +
-          esc($("pTitle").value) +
-          (key ? " (Answer key)" : "") +
-          '</span></div><div class="pm"><div><div>Class - ' +
-          esc(cls(c)) +
-          "</div><div>Sub - " +
-          esc(sub(s)) +
-          '</div></div><div style="text-align:right"><div>Time :- ' +
-          esc($("pTime").value) +
-          "</div><div>F.M. :- " +
-          esc(full(total)) +
-          "</div></div></div>" +
-          detHTML();
-        var blocks = [{ h: h }];
-        if (!list.length)
-          blocks.push({
-            h: '<div class="empty">No questions match. Add some on the Create questions page.</div>',
-          });
-        groups(list).forEach(function (g, gi) {
-          g.items.forEach(function (q, i) {
-            blocks.push({
-              h:
-                (i === 0 && g.t
-                  ? '<h3 class="sh" style="font-size:' +
-                    hsz() +
-                    'pt">' +
-                    esc(hnL(g.t, gi)) +
-                    "</h3>"
-                  : "") +
-                '<div class="pq' +
-                (q.type === "short" || q.type === "long" || q.type === "custom"
-                  ? " pq-written"
-                  : "") +
-                '">' +
-                qHTML(q, i + 1, key) +
-                "</div>",
-            });
-          });
-        });
-        if ($("pInv").checked)
-          blocks.push({
-            h: "Invigilator’s Sign: ____________________",
-            c: "inv",
-            st: "margin-top:auto;padding-top:30px;text-align:right",
-          });
-        $("pFont").style.display =
-          $("pFontSel").value === "__c" ? "block" : "none";
-        paginate(blocks);
-      }
-      function paginate(blocks) {
-        var wrap = $("paperBody");
-        wrap.innerHTML = "";
-        var inner = document.createElement("div");
-        inner.className = "sheets";
-        wrap.appendChild(inner);
-        var fam =
-            '"' + fnt() + '","Noto Sans Devanagari","Nirmala UI",Mangal,serif',
-          fs = fsz() + "pt";
-        function mk() {
-          var sh = document.createElement("div");
-          sh.className = "paper sheet";
-          sh.style.fontFamily = fam;
-          sh.style.fontSize = fs;
-          var c = document.createElement("div");
-          c.className = "sc";
-          sh.appendChild(c);
-          var n = document.createElement("div");
-          n.className = "pgn";
-          sh.appendChild(n);
-          inner.appendChild(sh);
-          return c;
-        }
-        var c = mk();
-        blocks.forEach(function (b) {
-          var d = document.createElement("div");
-          d.className = "blk" + (b.c ? " " + b.c : "");
-          if (b.st) d.setAttribute("style", b.st);
-          d.innerHTML = b.h;
-          c.appendChild(d);
-          if (c.scrollHeight > c.clientHeight + 1 && c.children.length > 1) {
-            c.removeChild(d);
-            c = mk();
-            c.appendChild(d);
-          }
-        });
-        var sh = inner.children;
-        for (var i = 0; i < sh.length; i++)
-          sh[i].querySelector(".pgn").textContent =
-            "Page " + (i + 1) + " of " + sh.length;
-        fit();
-      }
-      function fit() {
-        var w = $("paperBody").clientWidth,
-          i = $("paperBody").firstChild;
-        if (i) i.style.zoom = w && w < 794 ? w / 794 : 1;
-      }
-      window.addEventListener("resize", fit);
-      [
-        "fSubj",
-        "fClass",
-        "pTitle",
-        "pTime",
-        "showKey",
-        "pAddr",
-        "pClass",
-        "pFull",
-        "pSub",
-        "pNum",
-        "pOpt",
-        "pLay",
-        "pName",
-        "pRoll",
-        "pInv",
-        "pHN",
-        "pHS",
-        "pFontSel",
-        "pFont",
-        "pFS",
-        "pSec",
-        "sec_mcq",
-        "sec_blank",
-        "sec_tf",
-        "sec_short",
-        "sec_match",
-        "sec_custom",
-      ].forEach(function (i) {
-        $(i).addEventListener("input", renderPaper);
-      });
-      $("print").onclick = function () {
-        window.print();
-      };
+function fill(id,list,all){var cur=$(id).value;$(id).innerHTML='<option value="">'+all+"</option>"+list.map(function(s){return"<option>"+esc(s)+"</option>"}).join("");$(id).value=list.indexOf(cur)>-1?cur:""}
+var ROM=["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii"];
+function pv(id,d){var e=$(id);return e&&e.value?e.value:d}
+var VK=["d","[k","x","?k","³","p","N","t",">","¥","V","B","M","<",".k","r","Fk","n","/k","u","i","Q","c","Hk","e",";","j","y","o","'k",'"k',"l","g"],VU=["क","ख","ग","घ","ङ","च","छ","ज","झ","ञ","ट","ठ","ड","ढ","ण","त","थ","द","ध","न","प","फ","ब","भ","म","य","र","ल","व","श","ष","स","ह"];
+function numH(n){var m=pv("pNum","alpha"),t=numL(n);return m==="kdv"?'<span style="font-family:'+KDF.replace(/"/g,"&quot;")+';font-size:1.25em">'+t+"</span>":m==="univ"?'<span style="font-family:'+UNF.replace(/"/g,"&quot;")+'">'+t+"</span>":t}
+function numF(){var m=pv("pNum","alpha");return m==="kdv"?"Kruti Dev 010":m==="univ"?"Mangal":""}
+function numL(n){var m=pv("pNum","alpha");if(m==="kdv"||m==="univ"){var a=(m==="kdv"?VK:VU)[n-1];return a?(m==="kdv"?"¼"+a+"½":"("+a+")"):"("+n+")"}return m==="alpha"?"("+(n<=26?String.fromCharCode(96+n):n)+")":m==="q"?"Q"+n+".":m==="paren"?"("+n+")":n+"."}
+var KD1=["d","[k","x","?k","³","p"],KD2=["v","c","l","n"];
+function isKdOpt(){var m=pv("pOpt","roman");return m==="kd1"||m==="kd2"}
+function optH(i){var t=optL(i);return isKdOpt()?'<span style="font-family:'+KDF.replace(/"/g,"&quot;")+';font-size:1.25em">'+t+"</span>":t}
+function optL(i){var m=pv("pOpt","roman");if(m==="kd1"||m==="kd2"){var a=(m==="kd1"?KD1:KD2)[i];return a?"¼"+a+"½":"("+(i+1)+")"}return m==="roman"?"("+(ROM[i]||i+1)+")":m==="alpha"?"("+String.fromCharCode(97+i)+")":String.fromCharCode(65+i)+"."}
+function optCols(q){var n=q.opts.length;if(pv("pLay","row")==="list")return 1;var L=0;q.opts.forEach(function(o){L=Math.max(L,o.length)});return L>30?1:L>16?Math.min(2,n):Math.min(n,n>4?3:4)}
+function det(){var o=[];if($("pName").checked)o.push("Name");if($("pRoll").checked)o.push("Roll no");return o}
+function detHTML(){var d=det();return d.length?'<div style="text-align:center;margin-bottom:14px"><span class="pbox" style="font-size:1rem">'+d.map(function(x){return esc(x)+": ____________"}).join(" &nbsp;&nbsp;&nbsp; ")+"</span></div>":""}
+function hsz(){var n=parseFloat($("pHS").value);return n>=8&&n<=40?n:14}
+function hnL(g,i){var m=pv("pHN","none"),R=["I","II","III","IV","V"],A=String.fromCharCode(65+i);var n=m==="num"?(i+1)+".":m==="q"?"Q"+(i+1)+".":m==="alpha"?A+".":m==="roman"?R[i]+".":m==="sec"?"Section "+A+" \u2013":"";return n?n+" "+g:g}
+function invHTML(){return $("pInv").checked?'<div style="text-align:right;margin-top:40px">Invigilator’s Sign: ____________________</div>':""}
+function detW(){var d=det(),n=d.length;if(!n)return"";var m=n>2?600:n>1?1800:3000;return wp(wr(d.map(function(x){return x+": ___________"}).join("     ")),{box:1,jc:"center",ind:m,indR:m,after:240})}
+var SEC=["mcq","blank","tf","short","match","custom"],DEF={mcq:"Tick (✓) the correct options :-",blank:"Fill in the Blanks",tf:"Write ‘T’ for True or ‘F’ for False :-",short:"Answer the following question",match:"Match the following :-",custom:"Write the following :-"};
+function secT(t){var e=$("sec_"+t);return e&&e.value.trim()?e.value.trim():DEF[t]}
+function groups(list){if(!$("pSec").checked)return[{t:"",items:list}];var o=[];SEC.forEach(function(t){var it=list.filter(function(q){return q.type===t});if(!it.length)return;if(t==="custom"){var gen=it.filter(function(q){return!q.head});if(gen.length)o.push({t:secT(t),items:gen});it.filter(function(q){return q.head}).forEach(function(q){o.push({t:q.head,items:[q]})});return}o.push({t:secT(t),items:it})});return o}
+var INDIC=["Mangal","Nirmala UI","Kokila","Aparajita","Noto Sans Devanagari","Vrinda","Latha","Gautami","Shruti","Raavi","Kartika"];
+function fnt(){var v=$("pFontSel").value==="__c"?$("pFont").value:$("pFontSel").value;return(v||"").replace(/["'<>&;]/g,"").trim()||"Times New Roman"}
+function fsz(){var n=parseFloat($("pFS").value);return n>=6&&n<=40?n:12}
+function addr(){return $("pAddr").value.trim()}
+function cls(c){return $("pClass").value.trim()||c||"__________"}
+function sub(s){return $("pSub").value.trim()||s||"__________"}
+function full(t){return $("pFull").value.trim()||t}
+function saveHdr(){try{localStorage.setItem("qstudio.hdr",JSON.stringify({a:$("pAddr").value,c:$("pClass").value,f:$("pFull").value,s:$("pSub").value,n:$("pNum").value,o:$("pOpt").value,l:$("pLay").value,nm:$("pName").checked,rl:$("pRoll").checked,inv:$("pInv").checked,hn:$("pHN").value,hs:$("pHS").value,fo:$("pFontSel").value,fc:$("pFont").value,fz:$("pFS").value,sc:$("pSec").checked,st:SEC.map(function(t){return $("sec_"+t).value})}))}catch(e){}}
+function loadHdr(){try{var d=JSON.parse(localStorage.getItem("qstudio.hdr")||"null");if(d){$("pAddr").value=d.a||"";$("pClass").value=d.c||"";$("pFull").value=d.f||"";$("pSub").value=d.s||"";
+if(d.n)$("pNum").value=d.n;if(d.o)$("pOpt").value=d.o;if(d.l)$("pLay").value=d.l;
+$("pName").checked=!!d.nm;$("pRoll").checked=!!d.rl;$("pInv").checked=!!d.inv;if(d.hn)$("pHN").value=d.hn;if(d.hs)$("pHS").value=d.hs;
+if(d.fo)$("pFontSel").value=d.fo;$("pFont").value=d.fc||"";if(d.fz)$("pFS").value=d.fz;
+$("pSec").checked=d.sc!==false;SEC.forEach(function(t,i){$("sec_"+t).value=(d.st&&d.st[i])||""})}}catch(e){}}
+function renderPaper(){saveHdr();renderBank();fill("fSubj",uniq("subject"),"All subjects");fill("fClass",uniq("klass"),"All classes");
+var s=$("fSubj").value,c=$("fClass").value,key=$("showKey").checked;
+var list=bank.filter(function(q){return(!s||q.subject===s)&&(!c||q.klass===c)});
+var total=list.reduce(function(a,q){return a+(parseFloat(q.marks)||0)},0);
+var h='<h2 class="ph">'+esc(school)+"</h2>"+(addr()?'<div class="pa">'+esc(addr())+"</div>":"")+'<div style="text-align:center;margin:6px 0"><span class="pbox">'+esc($("pTitle").value)+(key?" (Answer key)":"")+'</span></div><div class="pm"><div><div>Class - '+esc(cls(c))+"</div><div>Sub - "+esc(sub(s))+'</div></div><div style="text-align:right"><div>Time :- '+esc($("pTime").value)+"</div><div>F.M. :- "+esc(full(total))+"</div></div></div>"+detHTML();
+var blocks=[{h:h}];
+if(!list.length)blocks.push({h:'<div class="empty">No questions match. Add some on the Create questions page.</div>'});
+groups(list).forEach(function(g,gi){g.items.forEach(function(q,i){blocks.push({h:(i===0&&g.t?'<h3 class="sh" style="font-size:'+hsz()+'pt">'+esc(hnL(g.t,gi))+"</h3>":"")+'<div class="pq'+(q.type==="short"||q.type==="long"||q.type==="custom"?" pq-written":"")+'">'+qHTML(q,i+1,key)+"</div>"})})});
+if($("pInv").checked)blocks.push({h:"Invigilator’s Sign: ____________________",c:"inv",st:"margin-top:auto;padding-top:30px;text-align:right"});
+$("pFont").style.display=$("pFontSel").value==="__c"?"block":"none";
+paginate(blocks)}
+function paginate(blocks){var wrap=$("paperBody");wrap.innerHTML="";var inner=document.createElement("div");inner.className="sheets";wrap.appendChild(inner);
+var fam='"'+fnt()+'","Noto Sans Devanagari","Nirmala UI",Mangal,serif',fs=fsz()+"pt";
+function mk(){var sh=document.createElement("div");sh.className="paper sheet";sh.style.fontFamily=fam;sh.style.fontSize=fs;var c=document.createElement("div");c.className="sc";sh.appendChild(c);var n=document.createElement("div");n.className="pgn";sh.appendChild(n);inner.appendChild(sh);return c}
+var c=mk();
+blocks.forEach(function(b){var d=document.createElement("div");d.className="blk"+(b.c?" "+b.c:"");if(b.st)d.setAttribute("style",b.st);d.innerHTML=b.h;c.appendChild(d);
+if(c.scrollHeight>c.clientHeight+1&&c.children.length>1){c.removeChild(d);c=mk();c.appendChild(d)}});
+var sh=inner.children;for(var i=0;i<sh.length;i++)sh[i].querySelector(".pgn").textContent="Page "+(i+1)+" of "+sh.length;
+fit()}
+function fit(){var w=$("paperBody").clientWidth,i=$("paperBody").firstChild;if(i)i.style.zoom=(w&&w<794)?w/794:1}
+window.addEventListener("resize",fit);
+["fSubj","fClass","pTitle","pTime","showKey","pAddr","pClass","pFull","pSub","pNum","pOpt","pLay","pName","pRoll","pInv","pHN","pHS","pFontSel","pFont","pFS","pSec","sec_mcq","sec_blank","sec_tf","sec_short","sec_match","sec_custom"].forEach(function(i){$(i).addEventListener("input",renderPaper)});
+$("print").onclick=function(){window.print()};
 
-      function wx(s) {
-        return String(s)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
-      }
-      function wr(t, o) {
-        o = o || {};
-        var f = o.f || fnt(),
-          z = o.sz || Math.round(fsz() * 2) + (f.indexOf("Kruti") > -1 ? 4 : 0),
-          cf = INDIC.indexOf(f) > -1 ? f : "Mangal";
-        return (
-          '<w:r><w:rPr><w:rFonts w:ascii="' +
-          wx(f) +
-          '" w:hAnsi="' +
-          wx(f) +
-          '" w:eastAsia="' +
-          wx(f) +
-          '" w:cs="' +
-          wx(cf) +
-          '"/>' +
-          (o.b ? "<w:b/>" : "") +
-          (o.i ? "<w:i/>" : "") +
-          (o.color ? '<w:color w:val="' + o.color + '"/>' : "") +
-          '<w:sz w:val="' +
-          z +
-          '"/><w:szCs w:val="' +
-          z +
-          '"/>' +
-          (o.u ? '<w:u w:val="single"/>' : "") +
-          (o.bx
-            ? '<w:bdr w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
-            : "") +
-          '</w:rPr><w:t xml:space="preserve">' +
-          wx(t).split("\n").join('</w:t><w:br/><w:t xml:space="preserve">') +
-          "</w:t></w:r>"
-        );
-      }
-      function wp(runs, o) {
-        o = o || {};
-        var bd = function (side) {
-          return (
-            "<w:" +
-            side +
-            ' w:val="' +
-            (o.box ? "double" : "single") +
-            '" w:sz="' +
-            (o.box ? 6 : 12) +
-            '" w:space="' +
-            (o.box ? 2 : 4) +
-            '" w:color="000000"/>'
-          );
-        };
-        var pb = o.box
-          ? "<w:pBdr>" +
-            bd("top") +
-            bd("left") +
-            bd("bottom") +
-            bd("right") +
-            "</w:pBdr>"
-          : o.top || o.bottom
-            ? "<w:pBdr>" +
-              (o.top ? bd("top") : "") +
-              (o.bottom ? bd("bottom") : "") +
-              "</w:pBdr>"
-            : "";
-        return (
-          "<w:p><w:pPr>" +
-          (o.h ? "<w:keepNext/>" : "") +
-          pb +
-          (o.tab || o.tabs || o.ctab
-            ? "<w:tabs>" +
-              (o.ctab ? '<w:tab w:val="center" w:pos="4819"/>' : "") +
-              (o.tab ? '<w:tab w:val="right" w:pos="9638"/>' : "") +
-              (o.tabs || [])
-                .map(function (p) {
-                  return '<w:tab w:val="left" w:pos="' + p + '"/>';
-                })
-                .join("") +
-              "</w:tabs>"
-            : "") +
-          "<w:spacing" +
-          (o.before != null ? ' w:before="' + o.before + '"' : "") +
-          ' w:after="' +
-          (o.after == null ? 120 : o.after) +
-          '"/>' +
-          (o.ind
-            ? '<w:ind w:left="' +
-              o.ind +
-              '"' +
-              (o.indR ? ' w:right="' + o.indR + '"' : "") +
-              "/>"
-            : "") +
-          (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : "") +
-          (o.h ? '<w:outlineLvl w:val="2"/>' : "") +
-          "</w:pPr>" +
-          runs +
-          "</w:p>"
-        );
-      }
-      var GREEN = "0A6B2E",
-        TABR = "<w:r><w:tab/></w:r>";
-      function docQ(q, n, key) {
-        var noQ =
-          (q.type === "match" || q.type === "custom") && !(q.text || "").trim();
-        var F =
-            q.lang === "kd"
-              ? "Kruti Dev 010"
-              : q.lang === "uni"
-                ? "Mangal"
-                : "",
-          LF = isKdOpt() ? "Kruti Dev 010" : "";
-        var head = wr(numL(n) + " ", { f: numF() });
-        if (q.type === "blank") {
-          q.text
-            .split(/(\[\[.+?\]\]|\[\s*(?:_{2,}|\.{4,})\s*\]|_{2,}|\.{4,})/)
-            .forEach(function (p) {
-              var m = p.match(/^\[\[(.+?)\]\]$/);
-              if (m)
-                head += key
-                  ? wr(m[1], { b: 1, color: GREEN, u: 1, f: F })
-                  : wr("__________");
-              else if (/^(?:\[\s*)?(?:_{2,}|\.{4,})(?:\s*\])?$/.test(p))
-                head += wr("__________");
-              else if (p) head += wr(p, { f: F });
-            });
-        } else head += wr(q.text, { f: F });
-        if (q.type === "tf") {
-          head +=
-            TABR +
-            (key
-              ? wr("\u00a0\u00a0" + q.tf + "\u00a0\u00a0", {
-                  b: 1,
-                  color: GREEN,
-                  bx: 1,
-                })
-              : wr("\u00a0".repeat(12), { bx: 1 }));
-        }
-        var out = noQ
-          ? ""
-          : wp(head, { tab: q.type === "tf" ? 1 : 0, after: 0 });
-        if (hasOpts(q)) {
-          var cl = optCols(q);
-          for (var r = 0; r < q.opts.length; r += cl) {
-            var runs = "",
-              tabs = [];
-            for (var k = 0; k < cl && r + k < q.opts.length; k++) {
-              var oi = r + k,
-                cc = key && q.correct.indexOf(oi) > -1;
-              if (k) runs += TABR;
-              runs +=
-                wr(
-                  optL(oi) + " ",
-                  cc ? { b: 1, color: GREEN, f: LF } : { f: LF },
-                ) +
-                wr(q.opts[oi], cc ? { b: 1, color: GREEN, f: F } : { f: F });
-            }
-            for (var k = 1; k < cl; k++) tabs.push(Math.round((9638 * k) / cl));
-            out += wp(runs, { tabs: tabs, after: 0 });
-          }
-        }
-        if (q.type === "match") {
-          var mo = mOrd(q);
-          out += wp(
-            wr("Column A", { b: 1 }) + TABR + wr("Column B", { b: 1 }),
-            { tabs: [4819], after: 0 },
-          );
-          q.pairs.forEach(function (p, i) {
-            out += wp(
-              wr(i + 1 + ". ") +
-                wr(p.a, { f: F }) +
-                TABR +
-                wr(String.fromCharCode(97 + i) + ". ") +
-                wr(q.pairs[mo[i]].b, { f: F }),
-              { tabs: [4819], after: 0 },
-            );
-          });
-          if (key)
-            out += wp(wr("Answers: " + mKey(q), { color: GREEN }), {
-              after: 0,
-            });
-        }
-        if (
-          (q.type === "short" || q.type === "long" || q.type === "custom") &&
-          key &&
-          q.model
-        )
-          out += wp(
-            wr("Answer: ", { color: GREEN }) +
-              wr(q.model, { color: GREEN, f: F }),
-            { ind: 500 },
-          );
-        return out;
-      }
-      function saveBlob(blob, name) {
-        var dp = null;
-        try {
-          dp = window.claude && claude.use ? claude.use("downloads") : null;
-        } catch (e) {}
-        return Promise.resolve(dp).then(function (d) {
-          if (d && d.save)
-            return d.save({ filename: name, data: blob }).then(function () {
-              toast("Word file saved");
-            });
-          var url = URL.createObjectURL(blob),
-            a = document.createElement("a");
-          a.href = url;
-          a.download = name;
-          a.style.display = "none";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () {
-            URL.revokeObjectURL(url);
-          }, 1500);
-          toast("Word file downloaded");
-        });
-      }
-      function exportWord() {
-        if (typeof window.JSZip === "undefined")
-          return toast(
-            "Word export needs an internet connection to load its DOCX library. Please reconnect and reload the page.",
-          );
-        var s = $("fSubj").value,
-          c = $("fClass").value,
-          key = $("showKey").checked;
-        var list = bank.filter(function (q) {
-          return (!s || q.subject === s) && (!c || q.klass === c);
-        });
-        if (!list.length) return toast("No questions to export");
-        var total = list.reduce(function (a, q) {
-          return a + (parseFloat(q.marks) || 0);
-        }, 0);
-        var body =
-          wp(wr(school, { sz: 56 }), { jc: "center", after: 60 }) +
-          (addr()
-            ? wp(wr(addr(), { sz: 30 }), { jc: "center", after: 60 })
-            : "") +
-          wp(wr($("pTitle").value + (key ? " (Answer key)" : ""), { sz: 28 }), {
-            box: 1,
-            jc: "center",
-            ind: 2200,
-            indR: 2200,
-            after: 120,
-          }) +
-          wp(
-            wr("Class - " + cls(c)) + TABR + wr("Time :- " + $("pTime").value),
-            { tab: 1, top: 1, after: 0 },
-          ) +
-          wp(wr("Sub - " + sub(s)) + TABR + wr("F.M. :- " + full(total)), {
-            tab: 1,
-            bottom: 1,
-            after: 200,
-          }) +
-          detW();
-        groups(list).forEach(function (g, gi) {
-          if (g.t)
-            body += wp(wr(hnL(g.t, gi), { b: 1, sz: Math.round(hsz() * 2) }), {
-              h: 1,
-              before: 240,
-              after: 0,
-            });
-          g.items.forEach(function (q, i) {
-            body += docQ(q, i + 1, key);
-          });
-        });
-        if ($("pInv").checked)
-          body += wp(wr("Invigilator’s Sign: ____________________"), {
-            jc: "right",
-            before: 720,
-            after: 0,
-          });
-        var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
-          z = new JSZip();
-        z.file(
-          "[Content_Types].xml",
-          H +
-            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
-        );
-        z.file(
-          "_rels/.rels",
-          H +
-            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
-        );
-        z.file(
-          "word/document.xml",
-          H +
-            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' +
-            body +
-            '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="567" w:right="1134" w:bottom="850" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
-        );
-        var name =
-          ($("pTitle").value || "question-paper")
-            .replace(/[^A-Za-z0-9]+/g, "-")
-            .replace(/^-|-$/g, "") +
-          (key ? "-answer-key" : "") +
-          ".docx";
-        z.generateAsync({
-          type: "blob",
-          mimeType:
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        })
-          .then(function (blob) {
-            return saveBlob(blob, name);
-          })
-          .catch(function (e) {
-            if (e && e.code === "declined") return;
-            console.error("Word export failed:", e);
-            toast("Could not create the Word file. Please try again.");
-          });
-      }
-      $("word").onclick = exportWord;
-      function stats() {
-        $("sTotal").textContent = bank.length;
-        $("sMarks").textContent = bank.reduce(function (a, q) {
-          return a + (parseFloat(q.marks) || 0);
-        }, 0);
-        $("sSubj").textContent = uniq("subject").length;
-      }
-      function setName() {
-        $("schoolName").textContent = school;
-        $("schoolIn").value = school;
-        document.title = school + " – Question Studio";
-      }
-      function openM() {
-        $("schoolIn").value = school;
-        $("modal").hidden = false;
-        $("schoolIn").focus();
-        $("schoolIn").select();
-      }
-      function closeM() {
-        $("modal").hidden = true;
-        $("rename").focus();
-      }
-      $("rename").onclick = function (e) {
-        e.preventDefault();
-        openM();
-      };
-      $("mCancel").onclick = closeM;
-      $("modal").addEventListener("click", function (e) {
-        if (e.target.id === "modal") closeM();
-      });
-      $("mSave").onclick = function () {
-        var n = $("schoolIn").value.trim();
-        if (!n) return toast("Type a school name");
-        school = n;
-        persist();
-        setName();
-        closeM();
-        toast("School name updated");
-      };
-      document.addEventListener("keydown", function (e) {
-        if ($("modal").hidden) return;
-        if (e.key === "Escape") closeM();
-        if (e.key === "Enter" && e.target.id === "schoolIn") $("mSave").click();
-      });
-      if (document.fonts && document.fonts.ready)
-        document.fonts.ready.then(function () {
-          if ($("paper").classList.contains("on")) renderPaper();
-        });
-      load();
-      setName();
-      loadHdr();
-      drawTypes();
-      drawLangs();
-      drawFields();
-      live();
-      renderBank();
-      route();
-    </script>
-  </body>
+function wx(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function wr(t,o){o=o||{};var f=o.f||fnt(),z=o.sz||Math.round(fsz()*2)+(f.indexOf("Kruti")>-1?4:0),cf=INDIC.indexOf(f)>-1?f:"Mangal";
+return'<w:r><w:rPr><w:rFonts w:ascii="'+wx(f)+'" w:hAnsi="'+wx(f)+'" w:eastAsia="'+wx(f)+'" w:cs="'+wx(cf)+'"/>'+(o.b?"<w:b/>":"")+(o.i?"<w:i/>":"")+(o.color?'<w:color w:val="'+o.color+'"/>':"")+'<w:sz w:val="'+z+'"/><w:szCs w:val="'+z+'"/>'+(o.u?'<w:u w:val="single"/>':"")+(o.bx?'<w:bdr w:val="single" w:sz="8" w:space="0" w:color="000000"/>':"")+'</w:rPr><w:t xml:space="preserve">'+wx(t).split("\n").join('</w:t><w:br/><w:t xml:space="preserve">')+"</w:t></w:r>"}
+function wp(runs,o){o=o||{};var bd=function(side){return"<w:"+side+' w:val="'+(o.box?"double":"single")+'" w:sz="'+(o.box?6:12)+'" w:space="'+(o.box?2:4)+'" w:color="000000"/>'};
+var pb=o.box?"<w:pBdr>"+bd("top")+bd("left")+bd("bottom")+bd("right")+"</w:pBdr>":o.top||o.bottom?"<w:pBdr>"+(o.top?bd("top"):"")+(o.bottom?bd("bottom"):"")+"</w:pBdr>":"";
+return"<w:p><w:pPr>"+(o.h?"<w:keepNext/>":"")+pb+(o.tab||o.tabs||o.ctab?"<w:tabs>"+(o.ctab?'<w:tab w:val="center" w:pos="4819"/>':"")+(o.tab?'<w:tab w:val="right" w:pos="9638"/>':"")+(o.tabs||[]).map(function(p){return'<w:tab w:val="left" w:pos="'+p+'"/>'}).join("")+"</w:tabs>":"")+"<w:spacing"+(o.before!=null?' w:before="'+o.before+'"':"")+' w:after="'+(o.after==null?120:o.after)+'"/>'+(o.ind?'<w:ind w:left="'+o.ind+'"'+(o.indR?' w:right="'+o.indR+'"':"")+"/>":"")+(o.jc?'<w:jc w:val="'+o.jc+'"/>':"")+(o.h?'<w:outlineLvl w:val="2"/>':"")+"</w:pPr>"+runs+"</w:p>"}
+var GREEN="0A6B2E",TABR="<w:r><w:tab/></w:r>";
+function docQ(q,n,key){var noQ=(q.type==="match"||q.type==="custom")&&!(q.text||"").trim();var F=q.lang==="kd"?"Kruti Dev 010":q.lang==="uni"?"Mangal":"",LF=isKdOpt()?"Kruti Dev 010":"";
+var head=wr(numL(n)+" ",{f:numF()});
+if(q.type==="blank"){q.text.split(/(\[\[.+?\]\]|\[\s*(?:_{2,}|\.{4,})\s*\]|_{2,}|\.{4,})/).forEach(function(p){var m=p.match(/^\[\[(.+?)\]\]$/);if(m)head+=key?wr(m[1],{b:1,color:GREEN,u:1,f:F}):wr("__________");else if(/^(?:\[\s*)?(?:_{2,}|\.{4,})(?:\s*\])?$/.test(p))head+=wr("__________");else if(p)head+=wr(p,{f:F})})}else head+=wr(q.text,{f:F});
+if(q.type==="tf"){head+=TABR+(key?wr("\u00a0\u00a0"+q.tf+"\u00a0\u00a0",{b:1,color:GREEN,bx:1}):wr("\u00a0".repeat(12),{bx:1}))}
+var out=noQ?"":wp(head,{tab:q.type==="tf"?1:0,after:0});
+if(hasOpts(q)){var cl=optCols(q);for(var r=0;r<q.opts.length;r+=cl){var runs="",tabs=[];for(var k=0;k<cl&&r+k<q.opts.length;k++){var oi=r+k,cc=key&&q.correct.indexOf(oi)>-1;if(k)runs+=TABR;runs+=wr(optL(oi)+" ",cc?{b:1,color:GREEN,f:LF}:{f:LF})+wr(q.opts[oi],cc?{b:1,color:GREEN,f:F}:{f:F})}
+for(var k=1;k<cl;k++)tabs.push(Math.round(9638*k/cl));out+=wp(runs,{tabs:tabs,after:0})}}
+if(q.type==="match"){var mo=mOrd(q);out+=wp(wr("Column A",{b:1})+TABR+wr("Column B",{b:1}),{tabs:[4819],after:0});q.pairs.forEach(function(p,i){out+=wp(wr((i+1)+". ")+wr(p.a,{f:F})+TABR+wr(String.fromCharCode(97+i)+". ")+wr(q.pairs[mo[i]].b,{f:F}),{tabs:[4819],after:0})});if(key)out+=wp(wr("Answers: "+mKey(q),{color:GREEN}),{after:0})}
+if((q.type==="short"||q.type==="long"||q.type==="custom")&&key&&q.model)out+=wp(wr("Answer: ",{color:GREEN})+wr(q.model,{color:GREEN,f:F}),{ind:500});
+return out}
+function saveBlob(blob,name){
+var dp=null;try{dp=(window.claude&&claude.use)?claude.use("downloads"):null}catch(e){}
+return Promise.resolve(dp).then(function(d){
+if(d&&d.save)return d.save({filename:name,data:blob}).then(function(){toast("Word file saved")});
+var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);toast("Word file downloaded")})}
+function exportWord(){
+if(typeof window.JSZip==="undefined")return toast("Word export needs an internet connection to load its DOCX library. Please reconnect and reload the page.");
+var s=$("fSubj").value,c=$("fClass").value,key=$("showKey").checked;
+var list=bank.filter(function(q){return(!s||q.subject===s)&&(!c||q.klass===c)});
+if(!list.length)return toast("No questions to export");
+var total=list.reduce(function(a,q){return a+(parseFloat(q.marks)||0)},0);
+var body=wp(wr(school,{sz:56}),{jc:"center",after:60})+(addr()?wp(wr(addr(),{sz:30}),{jc:"center",after:60}):"")+wp(wr($("pTitle").value+(key?" (Answer key)":""),{sz:28}),{box:1,jc:"center",ind:2200,indR:2200,after:120})+wp(wr("Class - "+cls(c))+TABR+wr("Time :- "+$("pTime").value),{tab:1,top:1,after:0})+wp(wr("Sub - "+sub(s))+TABR+wr("F.M. :- "+full(total)),{tab:1,bottom:1,after:200})+detW();
+groups(list).forEach(function(g,gi){if(g.t)body+=wp(wr(hnL(g.t,gi),{b:1,sz:Math.round(hsz()*2)}),{h:1,before:240,after:0});g.items.forEach(function(q,i){body+=docQ(q,i+1,key)})});
+if($("pInv").checked)body+=wp(wr("Invigilator’s Sign: ____________________"),{jc:"right",before:720,after:0});
+var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',z=new JSZip();
+z.file("[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+z.file("_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+z.file("word/document.xml",H+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="567" w:right="1134" w:bottom="850" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
+var name=($("pTitle").value||"question-paper").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+(key?"-answer-key":"")+".docx";
+z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}).then(function(blob){return saveBlob(blob,name)}).catch(function(e){if(e&&e.code==="declined")return;console.error("Word export failed:",e);toast("Could not create the Word file. Please try again.")})}
+$("word").onclick=exportWord;
+function stats(){$("sTotal").textContent=bank.length;$("sMarks").textContent=bank.reduce(function(a,q){return a+(parseFloat(q.marks)||0)},0);$("sSubj").textContent=uniq("subject").length}
+function setName(){$("schoolName").textContent=school;$("schoolIn").value=school;document.title=school+" – Question Studio"}
+function openM(){$("schoolIn").value=school;$("modal").hidden=false;$("schoolIn").focus();$("schoolIn").select()}
+function closeM(){$("modal").hidden=true;$("rename").focus()}
+$("rename").onclick=function(e){e.preventDefault();openM()};
+$("mCancel").onclick=closeM;
+$("modal").addEventListener("click",function(e){if(e.target.id==="modal")closeM()});
+$("mSave").onclick=function(){var n=$("schoolIn").value.trim();if(!n)return toast("Type a school name");school=n;persist();setName();closeM();toast("School name updated")};
+document.addEventListener("keydown",function(e){if($("modal").hidden)return;if(e.key==="Escape")closeM();if(e.key==="Enter"&&e.target.id==="schoolIn")$("mSave").click()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if($("paper").classList.contains("on"))renderPaper()});
+load();setName();loadHdr();drawTypes();drawLangs();drawFields();live();renderBank();route();
+</script>
+</body>
 </html>
